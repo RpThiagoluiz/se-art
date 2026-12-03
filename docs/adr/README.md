@@ -21,3 +21,6 @@ An ADR records one decision: the context, the options considered, what was chose
 | [0007](./0007-zod-as-the-single-validation-source.md)      | Zod as the single validation source      | Accepted |
 | [0008](./0008-in-memory-repository-behind-an-interface.md) | In-memory repository behind an interface | Accepted |
 | [0009](./0009-cursor-pagination.md)                        | Cursor pagination for the task list      | Accepted |
+| [0010](./0010-trpc-api-layer.md)                           | tRPC as the API layer                    | Accepted |
+| [0011](./0011-superjson.md)                                | superjson as the tRPC transformer        | Accepted |
+| [0012](./0012-rate-limit-mutations.md)                     | In-memory rate limit for mutations       | Accepted |
