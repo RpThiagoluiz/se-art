@@ -13,10 +13,11 @@ src/
 ├── middleware.ts         # security headers, CSP nonce
 ├── config/               # Zod-validated environment
 ├── server/               # Backend. Never imported at runtime by client code.
+│   ├── errors/           # DomainError base class (transport-neutral error kinds)
 │   ├── trpc/             # initTRPC, context, middlewares
 │   ├── routers/_app.ts   # appRouter + `type AppRouter`
 │   ├── openapi/          # OpenAPI document for /api/docs
-│   └── modules/<name>/   # entity, errors, repository (interface + impl), service, router, tests
+│   └── modules/<name>/   # entity, errors, repository (interface + impl), service, module wiring, router, tests
 ├── shared/               # Code used by both client and server (Zod schemas, constants)
 ├── trpc/                 # tRPC bindings for React: query-client, client.tsx, server.tsx
 ├── features/<name>/      # Frontend feature: components/, hooks/, query inputs
