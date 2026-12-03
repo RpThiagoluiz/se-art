@@ -9,11 +9,11 @@ This project is evaluated on its decisions as much as on its code. Library choic
 
 ## Options considered
 
-| Option | Pros | Cons |
-|--------|------|------|
-| No written record | no overhead | reasons are lost; choices look arbitrary |
-| One design document | single place to read | grows stale; hard to see when and why something changed |
-| ADRs, one file per decision | small, dated, written when the decision is made | one more file per decision |
+| Option                      | Pros                                            | Cons                                                    |
+| --------------------------- | ----------------------------------------------- | ------------------------------------------------------- |
+| No written record           | no overhead                                     | reasons are lost; choices look arbitrary                |
+| One design document         | single place to read                            | grows stale; hard to see when and why something changed |
+| ADRs, one file per decision | small, dated, written when the decision is made | one more file per decision                              |
 
 ## Decision
 

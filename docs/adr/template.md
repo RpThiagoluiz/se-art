@@ -10,9 +10,9 @@ What problem or force makes this decision necessary. Facts and constraints only.
 ## Options considered
 
 | Option | Pros | Cons |
-|--------|------|------|
-| A | | |
-| B | | |
+| ------ | ---- | ---- |
+| A      |      |      |
+| B      |      |      |
 
 ## Decision
 

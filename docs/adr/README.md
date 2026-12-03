@@ -10,6 +10,8 @@ An ADR records one decision: the context, the options considered, what was chose
 
 ## Index
 
-| ADR | Title | Status |
-|-----|-------|--------|
-| [0001](./0001-record-architecture-decisions.md) | Record architecture decisions | Accepted |
+| ADR                                             | Title                                | Status   |
+| ----------------------------------------------- | ------------------------------------ | -------- |
+| [0001](./0001-record-architecture-decisions.md) | Record architecture decisions        | Accepted |
+| [0002](./0002-override-postcss-in-next-15.md)   | Override Next.js 15's nested postcss | Accepted |
+| [0003](./0003-formatting-and-lint-security.md)  | Prettier and ESLint security plugins | Accepted |
