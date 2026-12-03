@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Dependency ADR check",
+      "trigger": "PostFileSave",
+      "description": "When package.json is saved, make sure every newly added dependency has an ADR.",
+      "matcher": "(^|[\\\\/])package\\.json$",
+      "action": {
+        "type": "agent",
+        "prompt": "package.json was just saved. If this change added a dependency, devDependency or override, confirm that docs/adr/ has an ADR covering it (context, options considered, decision, consequences) and that docs/adr/README.md lists it. If the ADR is missing, write it in the same change using docs/adr/template.md before finishing. Version bumps of an existing dependency do not need a new ADR."
+      }
+    }
+  ]
+}
