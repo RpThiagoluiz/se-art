@@ -36,14 +36,14 @@ Dependencies point inward: `router → service → repository interface ← in-m
 
 These become ESLint `no-restricted-imports` rules as each layer is created.
 
-| Layer | May import | Must not import |
-|-------|-----------|-----------------|
-| `components/ui/**` | `@/lib/**`, React, `lucide-react` | features, `@/trpc/**`, `@/server/**` |
-| `features/*/components/**` | `@/components/ui/**`, own hooks, `@/lib/**`, `@/shared/**` | `@/trpc/**`, `@tanstack/*`, `@/server/**` |
-| `features/*/hooks/**` | `@/trpc/client`, `@tanstack/react-query`, `sonner`, `@/shared/**`, `@/lib/**` | `@/trpc/server`, `@/server/**` |
-| `app/**` | client-safe modules; `@/trpc/server` in Server Components only | `@/server/**` |
-| `server/**` | `@/shared/**`, `@/config/**` | `app`, `features`, `components`, `trpc` |
-| any client code → `@/server/**` | `import type { AppRouter }` only | runtime imports |
+| Layer                           | May import                                                                    | Must not import                           |
+| ------------------------------- | ----------------------------------------------------------------------------- | ----------------------------------------- |
+| `components/ui/**`              | `@/lib/**`, React, `lucide-react`                                             | features, `@/trpc/**`, `@/server/**`      |
+| `features/*/components/**`      | `@/components/ui/**`, own hooks, `@/lib/**`, `@/shared/**`                    | `@/trpc/**`, `@tanstack/*`, `@/server/**` |
+| `features/*/hooks/**`           | `@/trpc/client`, `@tanstack/react-query`, `sonner`, `@/shared/**`, `@/lib/**` | `@/trpc/server`, `@/server/**`            |
+| `app/**`                        | client-safe modules; `@/trpc/server` in Server Components only                | `@/server/**`                             |
+| `server/**`                     | `@/shared/**`, `@/config/**`                                                  | `app`, `features`, `components`, `trpc`   |
+| any client code → `@/server/**` | `import type { AppRouter }` only                                              | runtime imports                           |
 
 ## Naming
 

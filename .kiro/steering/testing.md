@@ -1,6 +1,7 @@
 ---
 inclusion: fileMatch
-fileMatchPattern: ["**/*.test.ts", "**/*.test.tsx", "vitest.config.*", "vitest.setup.*"]
+fileMatchPattern:
+  ["**/*.test.ts", "**/*.test.tsx", "vitest.config.*", "vitest.setup.*"]
 ---
 
 # Testing
@@ -11,13 +12,13 @@ Vitest for everything. Testing Library + jsdom for components. No E2E in this pr
 
 ## What to test
 
-| Target | Focus |
-|--------|-------|
-| Shared schemas | required title, trimming, max lengths, status enum |
-| Service | business rules with a fresh in-memory repository per test: create, update, delete, not found, ordering, cursor pagination |
-| Router | through `createCaller` with a test context: input validation and **error codes** (`BAD_REQUEST`, `NOT_FOUND`) |
+| Target             | Focus                                                                                                                          |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| Shared schemas     | required title, trimming, max lengths, status enum                                                                             |
+| Service            | business rules with a fresh in-memory repository per test: create, update, delete, not found, ordering, cursor pagination      |
+| Router             | through `createCaller` with a test context: input validation and **error codes** (`BAD_REQUEST`, `NOT_FOUND`)                  |
 | Feature components | user-visible behavior: the form blocks submit without a title and shows the message; the delete button shows the pending state |
-| Primitives | only behavior that is not trivial (for example, `FormField` wiring `aria-*`) |
+| Primitives         | only behavior that is not trivial (for example, `FormField` wiring `aria-*`)                                                   |
 
 Do not test framework behavior or implementation details (internal state, CSS classes).
 

@@ -1,6 +1,13 @@
 ---
 inclusion: fileMatch
-fileMatchPattern: ["src/server/**", "src/shared/**", "src/app/api/**", "src/middleware.ts", "src/config/**"]
+fileMatchPattern:
+  [
+    "src/server/**",
+    "src/shared/**",
+    "src/app/api/**",
+    "src/middleware.ts",
+    "src/config/**",
+  ]
 ---
 
 # Backend and tRPC
@@ -9,14 +16,14 @@ fileMatchPattern: ["src/server/**", "src/shared/**", "src/app/api/**", "src/midd
 
 Each backend module in `src/server/modules/<name>/`:
 
-| File | Responsibility | Depends on |
-|------|----------------|------------|
-| `<name>.entity.ts` | domain type(s) | nothing |
-| `<name>.errors.ts` | domain error classes (`TaskNotFoundError`) | nothing |
-| `<name>.repository.ts` | repository **interface** | entity |
-| `in-memory-<name>.repository.ts` | implementation | interface |
-| `<name>.service.ts` | use cases and business rules | interface, errors |
-| `<name>.router.ts` | tRPC procedures: input schema, call service, return | service, shared schemas |
+| File                             | Responsibility                                      | Depends on              |
+| -------------------------------- | --------------------------------------------------- | ----------------------- |
+| `<name>.entity.ts`               | domain type(s)                                      | nothing                 |
+| `<name>.errors.ts`               | domain error classes (`TaskNotFoundError`)          | nothing                 |
+| `<name>.repository.ts`           | repository **interface**                            | entity                  |
+| `in-memory-<name>.repository.ts` | implementation                                      | interface               |
+| `<name>.service.ts`              | use cases and business rules                        | interface, errors       |
+| `<name>.router.ts`               | tRPC procedures: input schema, call service, return | service, shared schemas |
 
 The router is transport only: no business rules. The service never imports `@trpc/*`.
 

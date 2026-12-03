@@ -1,6 +1,14 @@
 ---
 inclusion: fileMatch
-fileMatchPattern: ["src/app/**/*.tsx", "src/features/**", "src/components/**", "src/trpc/**", "src/lib/**", "src/app/globals.css"]
+fileMatchPattern:
+  [
+    "src/app/**/*.tsx",
+    "src/features/**",
+    "src/components/**",
+    "src/trpc/**",
+    "src/lib/**",
+    "src/app/globals.css",
+  ]
 ---
 
 # Frontend and Components
