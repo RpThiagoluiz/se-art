@@ -1,3 +1,4 @@
+import "server-only";
 import { z } from "zod";
 
 // Server environment, validated once at startup so a bad value fails fast with a clear

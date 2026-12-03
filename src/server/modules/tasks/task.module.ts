@@ -1,3 +1,4 @@
+import "server-only";
 import { env } from "@/config/env";
 import { InMemoryTaskRepository } from "./in-memory-task.repository";
 import type { TaskRepository } from "./task.repository";
