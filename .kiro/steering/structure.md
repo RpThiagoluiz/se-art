@@ -14,7 +14,7 @@ src/
 ├── config/               # Zod-validated environment
 ├── server/               # Backend. Never imported at runtime by client code.
 │   ├── errors/           # DomainError base class (transport-neutral error kinds)
-│   ├── trpc/             # initTRPC, context, middlewares
+│   ├── trpc/             # init, procedures, context, middlewares, test-utils
 │   ├── routers/_app.ts   # appRouter + `type AppRouter`
 │   ├── openapi/          # OpenAPI document for /api/docs
 │   └── modules/<name>/   # entity, errors, repository (interface + impl), service, module wiring, router, tests
@@ -23,6 +23,7 @@ src/
 ├── features/<name>/      # Frontend feature: components/, hooks/, query inputs
 ├── components/ui/        # Presentational primitives, no business rules
 └── lib/                  # Small framework-agnostic helpers (cn, formatting, error messages)
+test/                     # Test-only stubs (e.g. server-only), not test files
 docs/                     # External documentation (architecture, technical, adr, frontend)
 .kiro/                    # Steering, hooks, skills
 ```

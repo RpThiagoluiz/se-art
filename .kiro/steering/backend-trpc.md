@@ -36,18 +36,33 @@ The router is transport only: no business rules. The service never imports `@trp
 - Write inputs use `z.strictObject` so clients cannot send server-owned fields (`id`, `createdAt`). The list input uses `z.object` because tRPC infinite queries add keys next to `cursor`.
 - Strings are trimmed before length checks and have `max` lengths. Limits are exported constants.
 
+## tRPC layer (`src/server/trpc/`)
+
+| File            | Content                                                                                                                                |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `init.ts`       | `initTRPC` with superjson, `isDev`, `errorFormatter`; exports `createTRPCRouter`, `createCallerFactory`, `middleware`, `baseProcedure` |
+| `procedures.ts` | `publicProcedure` (maps domain errors) and `mutationProcedure` (also rate limited). Routers use only these two.                        |
+| `context.ts`    | `TRPCContext` (`taskService`, `mutationRateLimiter`, `clientKey`) and `createTRPCContext({ headers })`                                 |
+| `middlewares/`  | `domain-error.ts`, `rate-limit.ts`                                                                                                     |
+| `test-utils.ts` | `createTestCaller()` with an isolated store and limiter                                                                                |
+
+The root router is `src/server/routers/_app.ts` (`appRouter`, `type AppRouter`). Register each module router there.
+
 ## Procedures
 
-- Queries for reads, mutations for writes. Never a mutation through `GET`.
+- Queries for reads (`publicProcedure.query`), mutations for writes (`mutationProcedure.mutation`). A mutation sent as `GET` gets 405.
 - The service comes from the context (`ctx.taskService`), not from a module import, so tests can inject a fresh repository.
 - Return domain objects as they are; `superjson` handles `Date`.
+- Server-only files (`init.ts`, `context.ts`, `*.module.ts`, `src/config/env.ts`) start with `import "server-only"`.
 
 ## Errors
 
 - Business failures throw **domain errors** (`TaskNotFoundError`, `InvalidTaskCursorError`). Each has a transport-neutral `kind`: `not_found` or `invalid_input`.
-- One tRPC middleware maps `kind` to a `TRPCError` code (`not_found` → `NOT_FOUND`, `invalid_input` → `BAD_REQUEST`). Do not build `TRPCError` inside services, and do not map errors per procedure. A new error class needs no mapping change.
-- `errorFormatter` adds Zod `fieldErrors` to `error.data` and strips stack traces in production.
+- One tRPC middleware maps `kind` to a `TRPCError` code (`not_found` → `NOT_FOUND`, `invalid_input` → `BAD_REQUEST`). Do not build `TRPCError` inside services, and do not map errors per procedure. A new error class needs no mapping change; a new `kind` fails typecheck until it has a code.
+- `errorFormatter`: validation errors get the first rule message and `data.zodError` (`fieldErrors`, `formErrors`); other errors get `zodError: null`; in production, unexpected errors say "Internal server error" and stacks are omitted.
+- The route handler logs only `INTERNAL_SERVER_ERROR`, never the input.
 - Messages are for humans: "Task not found", not "Error 404".
+- The full error contract is in `docs/architecture/backend.md`. Update it when codes or messages change.
 
 ## In-memory storage
 
