@@ -1,0 +1,15 @@
+# Architecture Decision Records
+
+An ADR records one decision: the context, the options considered, what was chosen and what it costs. ADRs are short and immutable. When a decision changes, a new ADR supersedes the old one, and the old one is marked `Superseded by ADR-XXXX`.
+
+## Rules
+
+- Every new dependency ships with an ADR in the same change.
+- Use [`template.md`](./template.md). File name: `NNNN-kebab-case-title.md`, numbered in order.
+- Add the ADR to the index below.
+
+## Index
+
+| ADR | Title | Status |
+|-----|-------|--------|
+| [0001](./0001-record-architecture-decisions.md) | Record architecture decisions | Accepted |
