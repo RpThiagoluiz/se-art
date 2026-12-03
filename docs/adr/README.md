@@ -10,10 +10,14 @@ An ADR records one decision: the context, the options considered, what was chose
 
 ## Index
 
-| ADR                                                     | Title                                 | Status   |
-| ------------------------------------------------------- | ------------------------------------- | -------- |
-| [0001](./0001-record-architecture-decisions.md)         | Record architecture decisions         | Accepted |
-| [0002](./0002-override-postcss-in-next-15.md)           | Override Next.js 15's nested postcss  | Accepted |
-| [0003](./0003-formatting-and-lint-security.md)          | Prettier and ESLint security plugins  | Accepted |
-| [0004](./0004-commit-hooks-and-conventional-commits.md) | Commit hooks and Conventional Commits | Accepted |
-| [0005](./0005-vitest.md)                                | Vitest as the test runner             | Accepted |
+| ADR                                                        | Title                                    | Status   |
+| ---------------------------------------------------------- | ---------------------------------------- | -------- |
+| [0001](./0001-record-architecture-decisions.md)            | Record architecture decisions            | Accepted |
+| [0002](./0002-override-postcss-in-next-15.md)              | Override Next.js 15's nested postcss     | Accepted |
+| [0003](./0003-formatting-and-lint-security.md)             | Prettier and ESLint security plugins     | Accepted |
+| [0004](./0004-commit-hooks-and-conventional-commits.md)    | Commit hooks and Conventional Commits    | Accepted |
+| [0005](./0005-vitest.md)                                   | Vitest as the test runner                | Accepted |
+| [0006](./0006-english-names-for-the-task-model.md)         | English names for the task model         | Accepted |
+| [0007](./0007-zod-as-the-single-validation-source.md)      | Zod as the single validation source      | Accepted |
+| [0008](./0008-in-memory-repository-behind-an-interface.md) | In-memory repository behind an interface | Accepted |
+| [0009](./0009-cursor-pagination.md)                        | Cursor pagination for the task list      | Accepted |
