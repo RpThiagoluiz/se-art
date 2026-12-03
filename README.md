@@ -28,6 +28,16 @@ Open http://localhost:3000.
 | `npm run typecheck`    | TypeScript check without emitting files |
 | `npm run format`       | Format all files with Prettier          |
 | `npm run format:check` | Fail if any file is not formatted       |
+| `npm run test`         | Run the tests once (Vitest)             |
+| `npm run test:watch`   | Run the tests in watch mode             |
+| `npm run validate`     | Lint, typecheck, format check and tests |
+
+## Contributing
+
+`npm ci` installs the git hooks (Husky):
+
+- **pre-commit**: ESLint and Prettier on staged files (lint-staged).
+- **commit-msg**: [Conventional Commits](https://www.conventionalcommits.org/), checked by commitlint. Example: `feat(tasks): add delete mutation`.
 
 ## Documentation
 

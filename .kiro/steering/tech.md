@@ -25,24 +25,29 @@ inclusion: always
 
 ## Commands
 
-| Command                           | Purpose                          |
-| --------------------------------- | -------------------------------- |
-| `npm run dev`                     | development server               |
-| `npm run build`                   | production build                 |
-| `npm run start`                   | serve the production build       |
-| `npm run lint`                    | ESLint, including security rules |
-| `npm run typecheck`               | `tsc --noEmit`                   |
-| `npm run format` / `format:check` | Prettier write / check           |
+| Command                           | Purpose                                                                      |
+| --------------------------------- | ---------------------------------------------------------------------------- |
+| `npm run dev`                     | development server                                                           |
+| `npm run build`                   | production build                                                             |
+| `npm run start`                   | serve the production build                                                   |
+| `npm run lint`                    | ESLint, including security rules                                             |
+| `npm run typecheck`               | `tsc --noEmit`                                                               |
+| `npm run format` / `format:check` | Prettier write / check                                                       |
+| `npm run test` / `test:watch`     | Vitest run once / watch                                                      |
+| `npm run validate`                | lint + typecheck + format check + tests; run before reporting a step as done |
 
-`test`, `test:watch` and `validate` (lint + typecheck + test) are added next. Update this table when scripts change.
+Update this table when scripts change.
 
 Files use LF line endings (`.gitattributes`, `.editorconfig`, Prettier). Run `npm run format` after generating files.
+
+Git hooks (Husky): pre-commit runs lint-staged (ESLint + Prettier on staged files); commit-msg runs commitlint. A Kiro Stop hook runs `npm run validate` at the end of a turn when files changed.
 
 ## Rules
 
 - **English everywhere**: code, comments, docs, steering, hooks, skills, commit messages.
 - **Every new dependency ships with an ADR** in `docs/adr/`, in the same change. Prefer what the platform and the current stack already provide before adding a library.
-- **Conventional Commits**: `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`, `ci:`, `build:`. One roadmap step per commit/PR.
+- **The agent never commits.** Do not run `git commit`, `git push`, `git add`, or create branches or PRs. Leave changes in the working tree and report them; the user reviews and commits manually.
+- **Conventional Commits** (enforced by commitlint, free scopes): `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`, `ci:`, `build:`. Suggest a message when reporting a finished step.
 - **Comments explain why**, never what. Decisions that are not obvious from the code get a short comment or an ADR.
 - **Security by default**: validate at every trust boundary, no secrets in code or logs, no stack traces in production responses, no `dangerouslySetInnerHTML`.
 - **Small steps**: a change is done only when lint, typecheck, tests and build pass.
