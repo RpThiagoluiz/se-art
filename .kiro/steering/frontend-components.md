@@ -103,7 +103,7 @@ Client code imports constants and the `TaskStatus` type from `@/shared/task-cons
 - `TaskForm` renders the status only with `showStatus` (the edit page). `useCreateTask` picks `title` and `description` explicitly: a `status` key would make `task.create` fail.
 - Submit is never disabled for validation; on invalid submit, react-hook-form focuses the first invalid field. Submit is disabled with a spinner only while the request is in flight, and stays disabled after success (`isSubmitting || isSubmitSuccessful`) until the page changes.
 - The form's `onSubmit` returns a `SaveTaskResult`. Backend validation errors are mapped to fields with `setError`; other errors become a `root` error shown as an inline `Alert` at the top of the form (see `ui-ux.md`). The resolver replaces all errors on the next submit, which clears the alert.
-- Reference: `src/features/tasks/components/task-form.tsx`; flow in `docs/architecture/frontend.md#forms`.
+- Reference: `src/features/tasks/components/task-form.tsx`; flow in `docs/architecture/frontend.md#forms`; step-by-step guide in `docs/frontend/forms.md`. Keep `docs/frontend/components.md` (inventory) and `docs/frontend/forms.md` in sync when components or the form change.
 
 ## Styling and UX
 

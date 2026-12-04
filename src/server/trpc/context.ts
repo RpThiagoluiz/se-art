@@ -30,7 +30,7 @@ export function getClientKey(headers: Headers): string {
   return forwardedFor || headers.get("x-real-ip")?.trim() || "anonymous";
 }
 
-/** Used by the HTTP route handler and, later, by the Server Component caller. */
+/** Used by the HTTP route handler and by the Server Component proxy (`src/trpc/server.tsx`). */
 export async function createTRPCContext({
   headers,
 }: {

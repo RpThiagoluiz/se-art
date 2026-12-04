@@ -113,7 +113,7 @@ Verified in a production build with headless Edge at 1280 and 360 px: open, Esca
 
 ## Forms
 
-Create and edit share one form. The pages are Server Components; two small client components connect the form to a hook.
+Create and edit share one form. The pages are Server Components; two small client components connect the form to a hook. How to build or change the form, step by step: [form guide](../frontend/forms.md).
 
 ```
 /tasks/new           CreateTaskForm  → useCreateTask()       → trpc.task.create

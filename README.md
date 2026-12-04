@@ -2,23 +2,32 @@
 
 [![CI](https://github.com/RpThiagoluiz/se-art/actions/workflows/ci.yml/badge.svg?branch=development)](https://github.com/RpThiagoluiz/se-art/actions/workflows/ci.yml)
 
-A simple task manager built with Next.js 15 and tRPC. Tasks are kept in server memory.
+A simple task manager built with Next.js 15 and tRPC. Tasks are kept in server memory, so they reset when the server restarts.
 
-> Work in progress. This README is completed at the end of the roadmap with architecture and decisions.
+## What it does
 
-## Run with Docker
+| Area   | Feature                                                                                                                                             |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| API    | tRPC procedures `task.list` (cursor-paginated), `task.getById`, `task.create`, `task.update`, `task.delete`                                         |
+| Rules  | no task without a title; every new task starts as `pending`; failures return meaningful codes (`NOT_FOUND`, `BAD_REQUEST`, `TOO_MANY_REQUESTS`)     |
+| List   | `/tasks` rendered on the server with the first 10 tasks; infinite scroll for the rest; delete with a confirmation dialog and success/error feedback |
+| Forms  | `/tasks/new` and `/tasks/[id]/edit` share one form, validated on the client with the same rules as the server; errors appear next to the fields     |
+| States | loading, empty, success and error for every operation, for errors from the server, the network and the form                                         |
+| Ops    | `GET /api/health`, a hardened Docker image, a GitHub Actions pipeline that tests, builds and health-checks the container                            |
+
+## Run it
+
+### With Docker
 
 ```bash
 docker compose up --build --wait
 ```
 
-Open http://localhost:3000. For 30 sample tasks: `SEED_TASKS=true docker compose up --build --wait`. Details: [docs/technical/docker.md](./docs/technical/docker.md).
+Open http://localhost:3000. For 30 sample tasks: `SEED_TASKS=true docker compose up --build --wait` (PowerShell: `$env:SEED_TASKS="true"; docker compose up --build --wait`). Stop with `docker compose down`. Details: [docs/technical/docker.md](./docs/technical/docker.md).
 
-## Requirements for local development
+### Locally
 
-Node.js 24 (see `.nvmrc`).
-
-## Getting started
+Requires Node.js 24 (see `.nvmrc`).
 
 ```bash
 npm ci
@@ -28,11 +37,78 @@ npm run dev
 
 Open http://localhost:3000 (redirects to `/tasks`).
 
-| URL           | What                                                            |
-| ------------- | --------------------------------------------------------------- |
-| `/tasks`      | Task list, rendered on the server                               |
-| `/api/health` | Health check                                                    |
-| `/api/trpc`   | tRPC API for tasks ([contract](./docs/architecture/backend.md)) |
+| URL                | What                                                            |
+| ------------------ | --------------------------------------------------------------- |
+| `/tasks`           | Task list, rendered on the server                               |
+| `/tasks/new`       | Create a task                                                   |
+| `/tasks/[id]/edit` | Edit a task; an unknown id answers 404                          |
+| `/api/health`      | Health check                                                    |
+| `/api/trpc`        | tRPC API for tasks ([contract](./docs/architecture/backend.md)) |
+
+## How it works
+
+```
+Browser
+  │  first load: GET /tasks ──────────────▶ Next.js server
+  │                                          page.tsx (Server Component)
+  │                                            └─ tRPC caller, in-process ─┐
+  │  ◀── HTML with the tasks + query cache                                 │
+  │                                                                        ▼
+  │  after that: /api/trpc (fetch) ───────▶ route handler ─▶ task router ─▶ task service ─▶ in-memory repository
+  ▼
+React components ─▶ feature hooks (TanStack Query + tRPC) ─▶ /api/trpc
+```
+
+- **One API, two entry points.** Pages call the tRPC router in-process during server rendering; the browser calls the same router over HTTP. Both reach one repository instance per process.
+- **Server rendering without a second fetch.** The page fetches the first page of tasks, sends it in the HTML and hands the query cache to the browser, which reuses it instead of fetching again.
+- **Layers point inward.** Router (transport) → service (rules) → repository interface → in-memory implementation. Only feature hooks talk to tRPC; components receive data through props. ESLint enforces these boundaries.
+- **One set of rules.** Zod schemas in `src/shared/schemas` validate every procedure input and the form, so the client and the server never disagree.
+
+Full flow: [backend](./docs/architecture/backend.md) and [frontend](./docs/architecture/frontend.md) architecture.
+
+## Task model
+
+The statement names the fields in Portuguese. The code and the API use English names ([ADR-0006](./docs/adr/0006-english-names-for-the-task-model.md)):
+
+| Statement     | Code          | Rule                                                                         |
+| ------------- | ------------- | ---------------------------------------------------------------------------- |
+| `id`          | `id`          | UUID, generated by the server                                                |
+| `titulo`      | `title`       | required, trimmed, 1–120 characters                                          |
+| `descricao`   | `description` | optional, up to 1000 characters; empty becomes `null`                        |
+| `dataCriacao` | `createdAt`   | `Date`, set by the server                                                    |
+| _(added)_     | `status`      | `pending` (every new task), `in_progress`, `completed`; changed on edit only |
+
+## Main decisions
+
+Each decision has an ADR with the options considered and the trade-offs ([index](./docs/adr/README.md)). Code comments explain only what a line cannot, and point to the ADR when a file's design needs context.
+
+| Decision                                                        | Why                                                                                               | ADR                                                                                                   |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Official tRPC + TanStack Query integration, no custom API layer | typed calls end to end, caching and invalidation for free                                         | [0010](./docs/adr/0010-trpc-api-layer.md), [0017](./docs/adr/0017-trpc-client-with-tanstack-query.md) |
+| Zod as the single validation source                             | the form and the API share the rules                                                              | [0007](./docs/adr/0007-zod-as-the-single-validation-source.md)                                        |
+| In-memory repository behind an interface                        | storage is the part most likely to change; a database can replace it without touching the service | [0008](./docs/adr/0008-in-memory-repository-behind-an-interface.md)                                   |
+| Cursor pagination                                               | deleting a task between two pages neither skips nor repeats items                                 | [0009](./docs/adr/0009-cursor-pagination.md)                                                          |
+| Domain errors mapped to tRPC codes in one middleware            | services stay transport-free; every failure has a meaningful code and message                     | [backend](./docs/architecture/backend.md#error-contract)                                              |
+| superjson                                                       | `createdAt` stays a `Date` on the client                                                          | [0011](./docs/adr/0011-superjson.md)                                                                  |
+| Rate limit on mutations, nonce-based CSP, security headers      | basic abuse and injection protection for a public demo                                            | [0012](./docs/adr/0012-rate-limit-mutations.md), [0014](./docs/adr/0014-security-headers-and-csp.md)  |
+| Own UI primitives on Tailwind v4, no component library          | the statement asks for a simple layout; tokens keep the 60/30/10 palette consistent               | [0018](./docs/adr/0018-design-tokens-and-ui-primitives.md)                                            |
+| react-hook-form with the Zod resolver; sonner for toasts        | field-level validation and submit state without hand-written plumbing; accessible toasts          | [0021](./docs/adr/0021-react-hook-form.md), [0019](./docs/adr/0019-sonner-toasts.md)                  |
+
+## Project structure
+
+```
+src/
+├── app/              routes (thin: fetch on the server, compose features) and API route handlers
+├── server/           backend: tRPC setup, routers, task module (entity, errors, repository, service)
+├── shared/           Zod schemas and constants used by both sides
+├── trpc/             tRPC bindings for React (client provider, server caller, test wrapper)
+├── features/tasks/   task components and hooks
+├── components/       UI primitives and the app shell
+└── lib/              small helpers (class names, dates, error messages)
+docs/                 architecture, technical guides, frontend guides, ADRs
+```
+
+Layer rules and naming: [`.kiro/steering/structure.md`](./.kiro/steering/structure.md).
 
 ## Environment variables
 
@@ -57,17 +133,9 @@ Details and accepted values: [docs/technical/environment-variables.md](./docs/te
 | `npm run test:watch`   | Run the tests in watch mode             |
 | `npm run validate`     | Lint, typecheck, format check and tests |
 
-## Task model
+## Tests
 
-The statement names the fields in Portuguese. The code and the API use English names ([ADR-0006](./docs/adr/0006-english-names-for-the-task-model.md)):
-
-| Statement     | Code          | Rule                                                                         |
-| ------------- | ------------- | ---------------------------------------------------------------------------- |
-| `id`          | `id`          | UUID, generated by the server                                                |
-| `titulo`      | `title`       | required, trimmed, 1–120 characters                                          |
-| `descricao`   | `description` | optional, up to 1000 characters; empty becomes `null`                        |
-| `dataCriacao` | `createdAt`   | `Date`, set by the server                                                    |
-| _(added)_     | `status`      | `pending` (every new task), `in_progress`, `completed`; changed on edit only |
+`npm run test` runs Vitest with two projects: `*.test.ts` in Node (schemas, service, router, route handlers, middleware) and `*.test.tsx` in jsdom (components and hooks with Testing Library). Hook tests call the real router through tRPC's `localLink` with an isolated store, so they cover the client and the server together. Browser behavior that jsdom cannot show (layout, focus, the native dialog, motion) was checked in a production build with headless Edge; the results are listed in the [frontend architecture](./docs/architecture/frontend.md).
 
 ## Contributing
 
@@ -76,8 +144,14 @@ The statement names the fields in Portuguese. The code and the API use English n
 - **pre-commit**: ESLint and Prettier on staged files (lint-staged).
 - **commit-msg**: [Conventional Commits](https://www.conventionalcommits.org/), checked by commitlint. Example: `feat(tasks): add delete mutation`.
 
-CI runs on pushes to `development` and on pull requests to `development` and `main`: lint, typecheck, tests, audit, build, then the Docker image is started and health-checked ([docs/technical/ci.md](./docs/technical/ci.md)).
+CI runs on pushes to `development` and on pull requests to `development` and `main`: lint, typecheck, format check, tests, dependency audit and build; on pull requests it also checks every commit message; then the Docker image is started and health-checked ([docs/technical/ci.md](./docs/technical/ci.md)).
 
 ## Documentation
 
-See [`docs/`](./docs/README.md). Decisions are recorded as ADRs in [`docs/adr/`](./docs/adr/README.md).
+| Where                                    | What                                                              |
+| ---------------------------------------- | ----------------------------------------------------------------- |
+| [`docs/architecture/`](./docs/README.md) | how requests flow through the backend and the frontend            |
+| [`docs/frontend/`](./docs/README.md)     | component guide and step-by-step form guide                       |
+| [`docs/technical/`](./docs/README.md)    | environment variables, security, Docker, CI                       |
+| [`docs/adr/`](./docs/adr/README.md)      | Architecture Decision Records                                     |
+| [`.kiro/steering/`](./.kiro/steering)    | rules for AI assistants working on the code (also useful to read) |
