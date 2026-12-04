@@ -28,6 +28,35 @@ export function iconButtonClasses({
   );
 }
 
+export interface IconButtonProps
+  extends
+    Omit<ComponentProps<"button">, "children" | "aria-label">,
+    Omit<IconButtonStyleOptions, "className"> {
+  icon: LucideIcon;
+  label: string;
+}
+
+export function IconButton({
+  icon: Icon,
+  label,
+  tone,
+  className,
+  type = "button",
+  ...props
+}: IconButtonProps) {
+  return (
+    <button
+      type={type}
+      aria-label={label}
+      title={label}
+      className={iconButtonClasses({ tone, className })}
+      {...props}
+    >
+      <Icon aria-hidden="true" className="size-5" />
+    </button>
+  );
+}
+
 export interface IconButtonLinkProps
   extends
     Omit<ComponentProps<typeof Link>, "children" | "aria-label">,

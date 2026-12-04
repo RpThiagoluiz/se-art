@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { IconButtonLink } from "@/components/ui/icon-button";
 import { RelativeTime } from "@/components/ui/relative-time";
 import type { Task } from "../types";
+import { DeleteTaskButton } from "./delete-task-button";
 import { TaskStatusPill } from "./task-status-pill";
 
 export interface TaskCardProps {
@@ -35,11 +36,14 @@ export function TaskCard({ task }: TaskCardProps) {
 
       <div className="-mr-2 -mb-2 flex items-center justify-between gap-3">
         <RelativeTime date={task.createdAt} className="text-xs text-muted" />
-        <IconButtonLink
-          href={editHref}
-          icon={Pencil}
-          label={`Edit "${task.title}"`}
-        />
+        <div className="flex items-center gap-1">
+          <IconButtonLink
+            href={editHref}
+            icon={Pencil}
+            label={`Edit "${task.title}"`}
+          />
+          <DeleteTaskButton task={task} />
+        </div>
       </div>
     </Card>
   );

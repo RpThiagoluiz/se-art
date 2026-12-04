@@ -6,6 +6,14 @@ import { TaskList } from "./task-list";
 const useTaskListMock = vi.hoisted(() => vi.fn<() => { tasks: Task[] }>());
 
 vi.mock("../hooks/use-task-list", () => ({ useTaskList: useTaskListMock }));
+vi.mock("../hooks/use-delete-task", () => ({
+  useDeleteTask: () => ({
+    deleteTask: vi.fn(),
+    isPending: false,
+    errorMessage: null,
+    reset: vi.fn(),
+  }),
+}));
 
 function makeTask(overrides: Partial<Task> = {}): Task {
   return {

@@ -7,22 +7,25 @@ import type { TRPCContext } from "./context";
 import { createCallerFactory } from "./init";
 import { createFixedWindowRateLimiter, type RateLimiter } from "./rate-limit";
 
-interface TestCallerOptions {
+export interface TestContextOptions {
   repository?: TaskRepository;
   rateLimiter?: RateLimiter;
   clientKey?: string;
 }
 
-/** A caller with its own store and limiter, so tests never share state. */
-export function createTestCaller({
+export function createTestContext({
   repository = new InMemoryTaskRepository(),
   rateLimiter = createFixedWindowRateLimiter({ limit: 1000, windowMs: 60_000 }),
   clientKey = "test-client",
-}: TestCallerOptions = {}) {
-  const ctx: TRPCContext = {
+}: TestContextOptions = {}): TRPCContext {
+  return {
     taskService: createTaskService({ repository, now: makeTickingClock() }),
     mutationRateLimiter: rateLimiter,
     clientKey,
   };
-  return createCallerFactory(appRouter)(ctx);
+}
+
+/** A caller with its own store and limiter, so tests never share state. */
+export function createTestCaller(options: TestContextOptions = {}) {
+  return createCallerFactory(appRouter)(createTestContext(options));
 }
