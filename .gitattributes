@@ -1,0 +1,8 @@
+# Store and check out text files with LF on every OS, so Windows checkouts and
+# Linux CI see identical files and diffs never contain line-ending noise.
+* text=auto eol=lf
+
+*.ico binary
+*.png binary
+*.jpg binary
+*.woff2 binary

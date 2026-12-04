@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "UI component guideline check",
+      "trigger": "PostFileCreate",
+      "description": "When a file is created in src/components/ui, review it against the primitive component rules.",
+      "matcher": "src[\\\\/]components[\\\\/]ui[\\\\/].+\\.tsx$",
+      "action": {
+        "type": "agent",
+        "prompt": "A UI primitive was just created in src/components/ui. Before finishing, check it against .kiro/steering/frontend-components.md (Primitives section): presentational only with no data fetching or feature imports; props extend the native element props and are spread onto the element; ref accepted as a prop; variants through a typed map plus cn() with the consumer className merged last; only semantic color tokens, no hex or raw palette colors; visible focus, disabled and aria-busy when loading, aria-label on icon-only buttons. Fix any gap and mention it in your reply."
+      }
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+# Docs: docs/technical/ci.md
+name: CI
+
+on:
+  push:
+    branches: [development]
+  pull_request:
+    branches: [main, development]
+  workflow_dispatch:
+
+# Least privilege: the pipeline only reads the repository.
+permissions:
+  contents: read
+
+# A newer run for the same branch or PR cancels the one still in progress.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Git hooks are for developers; CI runs the same checks explicitly below.
+  HUSKY: 0
+  NEXT_TELEMETRY_DISABLED: 1
+
+jobs:
+  quality:
+    name: Lint, typecheck, test, audit, build
+    # A PR from `development` (to `main`) has the same commits the push to `development`
+    # already checked, so it is skipped here to avoid running everything twice.
+    if: github.event_name != 'pull_request' || github.head_ref != 'development'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Pinned to the major version: fixes arrive automatically, breaking changes do not.
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Format
+        run: npm run format:check
+
+      - name: Tests
+        run: npm run test
+
+      - name: Dependency audit
+        run: npm audit --audit-level=high
+
+      - name: Build
+        run: npm run build
+
+  commits:
+    name: Commit messages
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check every commit in the pull request
+        # Values go through env, never straight into the script.
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: npx commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
+
+  docker:
+    name: Docker image and health check
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          push: false
+          # The tag docker-compose.yml uses, so the next step runs this exact image.
+          tags: se-art:local
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Start with Docker Compose and wait until healthy
+        env:
+          SEED_TASKS: "true"
+        run: docker compose up --detach --no-build --wait --wait-timeout 90
+
+      - name: Smoke test
+        run: |
+          set -euo pipefail
+          base=http://127.0.0.1:3000
+
+          echo "Health endpoint answers ok"
+          curl --fail --silent --show-error "$base/api/health" | grep -q '"status":"ok"'
+
+          echo "tRPC lists the seeded tasks"
+          curl --fail --silent --show-error --get "$base/api/trpc/task.list" \
+            --data-urlencode 'input={"json":{"limit":5}}' | grep -q '"nextCursor"'
+
+          echo "Pages carry a nonce-based CSP"
+          curl --fail --silent --show-error --output /dev/null --dump-header - "$base/" \
+            | grep -qi '^content-security-policy:.*nonce-'
+
+          echo "The app does not run as root"
+          test "$(docker compose exec -T app id -u)" != "0"
+
+      - name: Container logs
+        if: failure()
+        run: docker compose logs app
+
+      - name: Stop
+        if: always()
+        run: docker compose down
