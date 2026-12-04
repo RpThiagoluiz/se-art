@@ -30,12 +30,14 @@ fileMatchPattern:
 | `client.tsx`      | feature hooks; `app/providers.tsx` | `TRPCReactProvider`, `useTRPC()`; `httpBatchLink` with superjson                                  |
 | `server.tsx`      | Server Components (`page.tsx`)     | `getQueryClient()` (per request), `trpc` options proxy (in-process calls), `HydrateClient`        |
 
-Server Component pattern:
+Server Component pattern (`src/app/tasks/page.tsx` is the reference):
 
 ```tsx
 export default async function TasksPage() {
-  await getQueryClient().prefetchInfiniteQuery(
-    trpc.task.list.infiniteQueryOptions(TASK_LIST_INPUT, { getNextPageParam }),
+  await getQueryClient().fetchInfiniteQuery(
+    trpc.task.list.infiniteQueryOptions(TASK_LIST_INPUT, {
+      getNextPageParam: getNextTaskPageParam,
+    }),
   );
   return (
     <HydrateClient>
@@ -45,7 +47,24 @@ export default async function TasksPage() {
 }
 ```
 
+- Use `fetch*Query` (throws) on the server, not `prefetch*Query` (swallows errors): a server failure must reach `error.tsx`.
+- Read prefetched data with `useSuspenseQuery` / `useSuspenseInfiniteQuery` in the hook: data is always defined, and a later refetch error keeps what is shown.
+- No `loading.tsx` on SSR pages whose data is fast: it streams the skeleton first and the HTML without JavaScript shows the skeleton instead of the content.
+- Query inputs live in `src/features/<name>/<name>-...-query.ts` and are imported by the page and the hook.
+
 `app/providers.tsx` mounts `TRPCReactProvider` and the sonner `Toaster` once, in the root layout.
+
+## Feature folder (`src/features/tasks/`)
+
+| Path                 | Content                                                                    |
+| -------------------- | -------------------------------------------------------------------------- |
+| `types.ts`           | `Task`, `TaskPage` from `inferRouterOutputs<AppRouter>` (type-only import) |
+| `task-list-query.ts` | `TASK_LIST_INPUT`, `getNextTaskPageParam` (shared by page and hook)        |
+| `task-status.ts`     | `TASK_STATUS_LABELS` (display copy)                                        |
+| `hooks/`             | `useTaskList()`; later the mutation hooks                                  |
+| `components/`        | `TaskList`, `TaskCard`, `TaskStatusPill`, `NewTaskLink`, `TasksPageHeader` |
+
+Client code imports constants and the `TaskStatus` type from `@/shared/task-constants`, never from `@/shared/schemas/task.schema` (that pulls Zod into the bundle). Only form code imports the schema, because it validates with it.
 
 ## Server vs client components
 
@@ -54,7 +73,7 @@ export default async function TasksPage() {
 
 ## Primitives (`components/ui`) and layout (`components/layout`)
 
-- Available now: `Button` + `ButtonLink` (shared `buttonClasses()`), `Spinner`, `EmptyState`; layout `AppHeader`, `PageContainer`, `PageHeader`. Add the rest of the inventory in `ui-ux.md` in the step that first uses each one, not before.
+- Available now: `Button` + `ButtonLink` (shared `buttonClasses()`), `IconButtonLink` (shared `iconButtonClasses()`, required `label`), `Card` (`as` div/article/section), `StatusPill` (`tone`), `RelativeTime`, `Spinner`, `EmptyState`; layout `AppHeader`, `PageContainer`, `PageHeader`. Add the rest of the inventory in `ui-ux.md` in the step that first uses each one, not before.
 - Use `ButtonLink` for navigation that looks like a button (it renders `next/link`); `Button` for actions. `Button` defaults to `type="button"`.
 - Presentational only: no data fetching, no business rules, no feature imports.
 - Typed props that extend the native element props; spread the rest onto the element; accept `ref` as a prop (React 19).

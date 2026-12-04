@@ -34,7 +34,7 @@ The router is transport only: no business rules. The service never imports `@trp
 - Input rules live in `src/shared/schemas` (Zod). They are the single gate: the service trusts its typed input (`z.output<...>`) and does not validate again.
 - Every entry point (tRPC procedure) parses with these schemas through `.input()`.
 - Write inputs use `z.strictObject` so clients cannot send server-owned fields (`id`, `createdAt`). The list input uses `z.object` because tRPC infinite queries add keys next to `cursor`.
-- Strings are trimmed before length checks and have `max` lengths. Limits are exported constants.
+- Strings are trimmed before length checks and have `max` lengths. Limits and statuses live in `src/shared/task-constants.ts` (no Zod, so client code can import them cheaply) and are re-exported by the schema module.
 
 ## tRPC layer (`src/server/trpc/`)
 

@@ -117,13 +117,13 @@ Every control has default, hover, `focus-visible`, invalid (`aria-invalid` + dan
 
 ## State matrix
 
-| View             | Loading                                                                   | Empty       | Error                      | Success                     |
-| ---------------- | ------------------------------------------------------------------------- | ----------- | -------------------------- | --------------------------- |
-| List, first page | data is in the SSR HTML; `loading.tsx` skeleton only on client navigation | empty state | `error.tsx` + retry        | cards                       |
-| List, next pages | 2 skeleton cards, `aria-busy`                                             | —           | inline retry               | cards appended; end message |
-| Delete           | spinner in the dialog button                                              | —           | dialog message or toast    | toast, card removed         |
-| Edit page        | SSR                                                                       | —           | `notFound()`               | filled form                 |
-| Submit           | button spinner, fields read-only                                          | —           | field errors or form alert | navigate + toast            |
+| View             | Loading                                                                                                                      | Empty       | Error                      | Success                     |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------- | --------------------------- |
+| List, first page | none: the server awaits the data, so the SSR HTML already has the cards. No `loading.tsx` (it would stream a skeleton first) | empty state | `error.tsx` + retry        | cards                       |
+| List, next pages | 2 skeleton cards, `aria-busy`                                                                                                | —           | inline retry               | cards appended; end message |
+| Delete           | spinner in the dialog button                                                                                                 | —           | dialog message or toast    | toast, card removed         |
+| Edit page        | SSR                                                                                                                          | —           | `notFound()`               | filled form                 |
+| Submit           | button spinner, fields read-only                                                                                             | —           | field errors or form alert | navigate + toast            |
 
 Skeletons have the real card's size, so nothing jumps when data arrives.
 
@@ -219,7 +219,7 @@ Mobile first; check 360, 768 and 1280 px.
 
 ## Dates and SSR
 
-The server renders in the container's time zone and locale. Render `<time dateTime={iso}>` with a stable value on the server, and compute the relative label ("2 min ago", `Intl.RelativeTimeFormat`) on the client after mount, to avoid hydration mismatches. No date library.
+The server renders in the container's time zone and locale. `RelativeTime` (`src/components/ui/relative-time.tsx`) renders `<time dateTime={iso}>` with a stable UTC date on the server ("Dec 4, 2026"), then switches to the relative label ("2 minutes ago", `Intl.RelativeTimeFormat`) and a local-time tooltip after mount, refreshing every minute. Formatting lives in `src/lib/format-date.ts`. No date library.
 
 ## Motion (last phase)
 
