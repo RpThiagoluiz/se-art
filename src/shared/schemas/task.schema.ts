@@ -47,7 +47,6 @@ const descriptionSchema = z
 export const createTaskInputSchema = z.strictObject({
   title: titleSchema,
   description: descriptionSchema.optional().transform((value) => value ?? null),
-  status: taskStatusSchema.default(DEFAULT_TASK_STATUS),
 });
 
 // Partial update: an absent field stays unchanged; `description: null` or `""` clears it.
@@ -55,6 +54,10 @@ export const updateTaskInputSchema = z.strictObject({
   id: taskIdSchema,
   title: titleSchema.optional(),
   description: descriptionSchema.nullable().optional(),
+  status: taskStatusSchema.optional(),
+});
+
+export const taskFormSchema = createTaskInputSchema.extend({
   status: taskStatusSchema.optional(),
 });
 

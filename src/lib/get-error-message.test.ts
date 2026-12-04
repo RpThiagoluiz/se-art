@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   getErrorCode,
   getErrorMessage,
+  getFieldErrors,
   hasErrorCode,
   NETWORK_ERROR_MESSAGE,
   UNKNOWN_ERROR_MESSAGE,
@@ -43,6 +44,37 @@ describe("getErrorMessage", () => {
     expect(
       getErrorMessage("boom", "Couldn't delete the task. Try again."),
     ).toBe("Couldn't delete the task. Try again.");
+  });
+});
+
+describe("getFieldErrors", () => {
+  it("reads the per-field messages of a validation error", () => {
+    const error = TRPCClientError.from({
+      error: {
+        code: -32600,
+        message: "Title is required",
+        data: {
+          code: "BAD_REQUEST",
+          httpStatus: 400,
+          zodError: {
+            formErrors: [],
+            fieldErrors: { title: ["Title is required"] },
+          },
+        },
+      },
+    });
+
+    expect(getFieldErrors(error)).toEqual({ title: ["Title is required"] });
+  });
+
+  it("returns no field errors for other failures", () => {
+    expect(getFieldErrors(serverError("NOT_FOUND", "Task not found"))).toEqual(
+      {},
+    );
+    expect(
+      getFieldErrors(TRPCClientError.from(new TypeError("Failed to fetch"))),
+    ).toEqual({});
+    expect(getFieldErrors(new Error("boom"))).toEqual({});
   });
 });
 

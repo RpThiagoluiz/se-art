@@ -17,7 +17,7 @@ function setup() {
 }
 
 describe("taskService.create", () => {
-  it("assigns id, creation date and default status", async () => {
+  it("assigns id, creation date and the pending status", async () => {
     const { create } = setup();
 
     const task = await create("Write tests");

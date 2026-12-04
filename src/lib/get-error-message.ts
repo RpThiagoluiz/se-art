@@ -18,6 +18,16 @@ export function hasErrorCode(
   return getErrorCode(error) === code;
 }
 
+export type FieldErrors = Partial<Record<string, string[]>>;
+
+export function getFieldErrors(error: unknown): FieldErrors {
+  if (!(error instanceof TRPCClientError)) return {};
+  const fieldErrors: unknown = error.data?.zodError?.fieldErrors;
+  return typeof fieldErrors === "object" && fieldErrors !== null
+    ? (fieldErrors as FieldErrors)
+    : {};
+}
+
 export function getErrorMessage(
   error: unknown,
   fallback: string = UNKNOWN_ERROR_MESSAGE,

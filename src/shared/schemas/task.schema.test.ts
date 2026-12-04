@@ -6,6 +6,7 @@ import {
   TASK_LIST_DEFAULT_LIMIT,
   TASK_LIST_MAX_LIMIT,
   TASK_TITLE_MAX_LENGTH,
+  taskFormSchema,
   updateTaskInputSchema,
 } from "./task.schema";
 
@@ -23,7 +24,6 @@ describe("createTaskInputSchema", () => {
     expect(createTaskInputSchema.parse({ title: "Write tests" })).toEqual({
       title: "Write tests",
       description: null,
-      status: "pending",
     });
   });
 
@@ -72,9 +72,9 @@ describe("createTaskInputSchema", () => {
     expect(result.success).toBe(false);
   });
 
-  it("rejects an unknown status", () => {
+  it("rejects a status, because every task starts as pending", () => {
     expect(
-      createTaskInputSchema.safeParse({ title: "A", status: "archived" })
+      createTaskInputSchema.safeParse({ title: "A", status: "completed" })
         .success,
     ).toBe(false);
   });
@@ -86,6 +86,21 @@ describe("createTaskInputSchema", () => {
       createdAt: new Date(),
     });
     expect(result.success).toBe(false);
+  });
+});
+
+describe("taskFormSchema", () => {
+  it("applies the create rules and accepts the status of the edit form", () => {
+    expect(
+      taskFormSchema.parse({ title: " Ship it ", status: "completed" }),
+    ).toEqual({ title: "Ship it", description: null, status: "completed" });
+    expect(taskFormSchema.safeParse({ title: "" }).success).toBe(false);
+  });
+
+  it("rejects an unknown status", () => {
+    expect(
+      taskFormSchema.safeParse({ title: "A", status: "archived" }).success,
+    ).toBe(false);
   });
 });
 
