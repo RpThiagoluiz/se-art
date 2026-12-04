@@ -154,6 +154,17 @@ Create and edit share one form. The pages are Server Components; two small clien
 
 Verified in a production build with headless Edge: title focused on `/tasks/new`; an empty submit shows "Title is required" and keeps focus on the title; create and edit return to the list with their toasts; an emptied description is saved as `null`; unknown and invalid ids answer 404; at 360 px the actions are full width with **Save changes** on top and the segments are 44 px tall; no console or CSP errors.
 
+## Motion
+
+CSS only, behind the `motion-safe:` variant, so `prefers-reduced-motion: reduce` turns every animation off. Keyframes are tokens in `src/app/globals.css`; the full table is in `.kiro/steering/ui-ux.md`.
+
+- **Cards** fade in with a 6 px rise (180 ms), but only when mounted after hydration. `TaskCard` reads `useHydrated()` once, at mount: during hydration it is `false`, so the server-rendered first page shows at once; cards from the next pages and from client navigations get the animation.
+- **Dialog**: fade and scale 0.98 → 1 with a backdrop fade when it opens (150 ms); it closes at once.
+- **Buttons** shrink slightly while pressed (scale 0.98, icon buttons 0.95, 100 ms).
+- A deleted card has no exit animation: it would have to stay in the DOM until the animation ends, which means delaying the list refresh.
+
+Verified in a production build with headless Edge: first-page cards `animation-name: none`, next-page cards `card-in`, dialog `dialog-in` with backdrop `fade-in`, pressed buttons at scale 0.98; with `prefers-reduced-motion: reduce` every one of them is `none` and the scale stays unset.
+
 ## Error messages
 
 `src/lib/get-error-message.ts` is the single place that turns errors into copy:

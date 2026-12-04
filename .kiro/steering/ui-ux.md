@@ -221,14 +221,18 @@ Mobile first; check 360, 768 and 1280 px.
 
 Dates are absolute, never relative: US format with month, day, year and hour:minute ("Dec 4, 2026, 3:45 PM", `Intl.DateTimeFormat("en-US")`). The server renders in the container's time zone. `LocalDateTime` (`src/components/ui/local-date-time.tsx`) renders `<time dateTime={iso}>` with the UTC time in the server HTML ("Dec 4, 2026, 6:45 PM UTC"), then the browser's local time right after hydration, without a mismatch. Formatting lives in `src/lib/format-date.ts`. No date library.
 
-## Motion (last phase)
+## Motion
 
-CSS transitions and keyframes only. Every animation is disabled under `prefers-reduced-motion: reduce`. No motion on frequent interactions beyond the button press.
+CSS transitions and keyframes only. Every animation sits behind the `motion-safe:` variant, so `prefers-reduced-motion: reduce` turns it off. No motion on frequent interactions beyond the button press. Keyframes are tokens in `src/app/globals.css` (`animate-card-in`, `animate-dialog-in`, `animate-fade-in`).
 
-| Moment       | Motion                               | Duration             |
-| ------------ | ------------------------------------ | -------------------- |
-| Card enters  | fade + 4–8 px rise                   | 150–200 ms, ease-out |
-| Card leaves  | fade + height collapse               | 150–200 ms, ease-in  |
-| Dialog       | fade + scale 0.98 → 1, backdrop fade | 150 ms               |
-| Button press | scale 0.98                           | 100 ms               |
-| Skeleton     | gentle pulse                         | —                    |
+| Moment       | Motion                                                   | Duration        | Where                                    |
+| ------------ | -------------------------------------------------------- | --------------- | ---------------------------------------- |
+| Card enters  | fade + 6 px rise, only for cards mounted after hydration | 180 ms ease-out | `TaskCard` (`useHydrated`)               |
+| Dialog       | fade + scale 0.98 → 1, backdrop fade; closing is instant | 150 ms ease-out | `ConfirmDialog` (`open:`, `backdrop:`)   |
+| Button press | scale 0.98 (`Button`, `ButtonLink`); 0.95 on 44 px icons | 100 ms          | `buttonClasses()`, `iconButtonClasses()` |
+| Skeleton     | gentle pulse                                             | —               | `Skeleton`                               |
+| Spinner      | rotation                                                 | —               | `Spinner`                                |
+
+- The first page comes in the server HTML and does not animate: content is never held back for decoration. Cards from the next pages and from client navigations (back from a form) fade in.
+- A deleted card disappears without an exit animation. A CSS exit needs the card to stay in the DOM until the animation ends, which would delay the list refresh in `useDeleteTask`.
+- sonner toasts animate on their own and respect `prefers-reduced-motion`.

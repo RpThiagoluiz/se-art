@@ -23,7 +23,7 @@ src/
 ├── features/<name>/      # Frontend feature: components/, hooks/, query inputs
 ├── components/ui/        # Presentational primitives, no business rules
 ├── components/layout/    # App shell pieces: AppHeader, PageContainer, PageHeader
-└── lib/                  # Small framework-agnostic helpers (cn, formatting, error messages)
+└── lib/                  # Small helpers with no app imports (cn, formatting, error messages, useHydrated)
 test/                     # Test setup and stubs (setup-dom.ts, server-only stub), not test files
 docs/                     # External documentation (architecture, technical, adr, frontend)
 .github/                  # CI workflow, pull request template
