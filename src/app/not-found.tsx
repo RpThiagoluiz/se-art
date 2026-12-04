@@ -14,7 +14,7 @@ export default function NotFound() {
         icon={SearchX}
         title="Page not found"
         description="The page you're looking for doesn't exist or was moved."
-        action={<ButtonLink href="/">Back to tasks</ButtonLink>}
+        action={<ButtonLink href="/tasks">Back to tasks</ButtonLink>}
       />
     </PageContainer>
   );
