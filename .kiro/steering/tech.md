@@ -25,18 +25,19 @@ inclusion: always
 
 ## Commands
 
-| Command                           | Purpose                                                                      |
-| --------------------------------- | ---------------------------------------------------------------------------- |
-| `npm run dev`                     | development server                                                           |
-| `npm run build`                   | production build                                                             |
-| `npm run start`                   | serve the production build                                                   |
-| `npm run lint`                    | ESLint, including security rules                                             |
-| `npm run typecheck`               | `tsc --noEmit`                                                               |
-| `npm run format` / `format:check` | Prettier write / check                                                       |
-| `npm run test` / `test:watch`     | Vitest run once / watch                                                      |
-| `npm run validate`                | lint + typecheck + format check + tests; run before reporting a step as done |
+| Command                            | Purpose                                                                      |
+| ---------------------------------- | ---------------------------------------------------------------------------- |
+| `npm run dev`                      | development server                                                           |
+| `npm run build`                    | production build                                                             |
+| `npm run start`                    | serve the production build                                                   |
+| `npm run lint`                     | ESLint, including security rules                                             |
+| `npm run typecheck`                | `tsc --noEmit`                                                               |
+| `npm run format` / `format:check`  | Prettier write / check                                                       |
+| `npm run test` / `test:watch`      | Vitest run once / watch                                                      |
+| `npm run validate`                 | lint + typecheck + format check + tests; run before reporting a step as done |
+| `docker compose up --build --wait` | build and run the production image; returns when healthy                     |
 
-Update this table when scripts change.
+Update this table when scripts change. CI (`.github/workflows/ci.yml`) runs the same checks, then builds and health-checks the image.
 
 Files use LF line endings (`.gitattributes`, `.editorconfig`, Prettier). Run `npm run format` after generating files.
 

@@ -35,6 +35,7 @@ Do not test framework behavior or implementation details (internal state, CSS cl
 - `createTestCaller({ repository?, rateLimiter?, clientKey? })` gives each test its own store and limiter.
 - Tests that import modules holding process state (`task.module.ts`, `context.ts`, `route.ts`) import them dynamically, and in `afterEach` they delete `globalThis.__taskRepository` / `__mutationRateLimiter`, call `vi.unstubAllEnvs()` and `vi.resetModules()`.
 - Behavior that depends on `NODE_ENV` or other env vars: `vi.stubEnv(...)` **before** the dynamic import, because values are read at module load.
+- Tests that use the real store (`route.ts`, `task.module.ts`) stub `SEED_TASKS` explicitly and call `vi.resetModules()` in `beforeEach`, so a developer's shell (for example `SEED_TASKS=true` exported for Docker) cannot change the results.
 - `server-only` is aliased to `test/server-only.stub.ts` in `vitest.config.mts`.
 
 ## Style

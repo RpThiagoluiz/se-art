@@ -34,11 +34,24 @@ What the app does to stay safe, where it lives, and what it deliberately does no
 
 ## Code and supply chain
 
-| Measure                                                                                                    | Where                                                                        |
-| ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `eslint-plugin-security` (eval, unsafe regex, child_process, non-literal fs paths); any warning fails lint | `eslint.config.mjs`, [ADR-0003](../adr/0003-formatting-and-lint-security.md) |
-| `npm audit --audit-level=high` reports nothing; Next 15's vulnerable nested `postcss` is overridden        | [ADR-0002](../adr/0002-override-postcss-in-next-15.md)                       |
-| Lockfile committed; installs with `npm ci`                                                                 | `package-lock.json`                                                          |
+| Measure                                                                                                      | Where                                                                        |
+| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| `eslint-plugin-security` (eval, unsafe regex, child_process, non-literal fs paths); any warning fails lint   | `eslint.config.mjs`, [ADR-0003](../adr/0003-formatting-and-lint-security.md) |
+| `npm audit --audit-level=high` reports nothing; Next 15's vulnerable nested `postcss` is overridden          | [ADR-0002](../adr/0002-override-postcss-in-next-15.md)                       |
+| Lockfile committed; installs with `npm ci`                                                                   | `package-lock.json`                                                          |
+| CI token is read-only; only official actions, pinned to their major version; event data passed through `env` | `.github/workflows/ci.yml`, [ADR-0016](../adr/0016-ci-pipeline.md)           |
+
+## Container
+
+| Measure                                                                                                 | Where                                                             |
+| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Runtime image has only the standalone server: no npm install, no sources, no dev dependencies           | `Dockerfile`, [ADR-0015](../adr/0015-docker-image-and-compose.md) |
+| Runs as the unprivileged `node` user; app files owned by root                                           | `Dockerfile`                                                      |
+| Read-only filesystem except `/tmp` and the Next.js cache; all capabilities dropped; `no-new-privileges` | `docker-compose.yml`                                              |
+| Port published on `127.0.0.1` only                                                                      | `docker-compose.yml`                                              |
+| Base image pinned to the Node major (`node:24-alpine`), so rebuilds pick up security patches            | `Dockerfile`                                                      |
+| No package managers in the running container (npm, npx, corepack, yarn removed)                         | `Dockerfile`                                                      |
+| PID 1 is an init process (`init: true`), so shutdown signals reach Node                                 | `docker-compose.yml`                                              |
 
 ## Out of scope
 

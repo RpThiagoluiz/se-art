@@ -15,6 +15,10 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Self-contained server (.next/standalone) with only the files it needs, so the
+  // Docker image ships no dev dependencies and runs without `npm install`.
+  output: "standalone",
+
   // Do not advertise the framework in every response.
   poweredByHeader: false,
 
