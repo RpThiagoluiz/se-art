@@ -69,18 +69,18 @@ Unknown routes and missing tasks are **404**, never 403: there is no authenticat
 
 - One `TaskForm` for both pages. Titles "New task" / "Edit task"; submit labels "Create task" / "Save changes".
 - White form card: `rounded-xl border shadow-sm p-5 sm:p-6`.
-- Fields: Title (required), Description (optional), Status (segmented control).
+- Fields: Title (required), Description (optional). The edit page adds Status (segmented control). The create page has no status: every new task starts as `pending`.
 - Success: navigate to `/tasks`, toast "Task created" or "Changes saved". Cancel and "← Tasks" go to `/tasks`.
 
 ### Field anatomy (`FormField`)
 
-| Part                  | Rule                                                                                          |
-| --------------------- | --------------------------------------------------------------------------------------------- |
-| Label                 | above the input, `text-sm font-medium`; only optional fields carry "(optional)" in muted text |
-| Label → input         | `gap-1.5`                                                                                     |
-| Input → hint or error | `gap-1.5`; error is `text-sm` danger color with an icon, linked with `aria-describedby`       |
-| Field → field         | `gap-6`                                                                                       |
-| Last field → actions  | extra `pt-2`                                                                                  |
+| Part                  | Rule                                                                                                                                                                          |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Label                 | above the input, `text-sm font-medium`; only optional fields carry "(optional)" in muted text                                                                                 |
+| Label → input         | `gap-1.5`                                                                                                                                                                     |
+| Input → hint or error | `gap-1.5`; error is `text-sm` danger color with an icon, linked with `aria-describedby`. The line is always reserved (`min-h-5`), so an error never shifts the controls below |
+| Field → field         | `gap-6`                                                                                                                                                                       |
+| Last field → actions  | extra `pt-2`                                                                                                                                                                  |
 
 ### Controls
 
@@ -107,7 +107,7 @@ Every control has default, hover, `focus-visible`, invalid (`aria-invalid` + dan
 | Created / saved / deleted | success toast, ~4 s                                 | "Task created" · "Changes saved" · "Task deleted"              |
 | Delete failed             | inline `Alert` in the open dialog (retry or cancel) | server message, else "Couldn't delete the task. Try again."    |
 | Already deleted           | toast + refresh                                     | "This task was already deleted."                               |
-| Rate limited              | toast                                               | server message                                                 |
+| Rate limited              | inline `Alert` in the open dialog or form           | server message                                                 |
 | Network failure           | toast or inline                                     | "Can't reach the server. Check your connection and try again." |
 | Unknown                   | toast or inline                                     | "Something went wrong. Try again."                             |
 

@@ -2,12 +2,14 @@
 
 ## Routes
 
-| Route              | File                             | Rendering                                   |
-| ------------------ | -------------------------------- | ------------------------------------------- |
-| `/`                | `next.config.ts` → `redirects()` | 307 to `/tasks`, before any rendering       |
-| `/tasks`           | `src/app/tasks/page.tsx`         | SSR: the first page of tasks is in the HTML |
-| any unknown path   | `src/app/not-found.tsx`          | 404 "Page not found"                        |
-| unexpected failure | `src/app/error.tsx`              | "Something went wrong" + "Try again"        |
+| Route              | File                               | Rendering                                                          |
+| ------------------ | ---------------------------------- | ------------------------------------------------------------------ |
+| `/`                | `next.config.ts` → `redirects()`   | 307 to `/tasks`, before any rendering                              |
+| `/tasks`           | `src/app/tasks/page.tsx`           | SSR: the first page of tasks is in the HTML                        |
+| `/tasks/new`       | `src/app/tasks/new/page.tsx`       | SSR of an empty form                                               |
+| `/tasks/[id]/edit` | `src/app/tasks/[id]/edit/page.tsx` | SSR: the form is filled with the task; unknown or invalid id → 404 |
+| any unknown path   | `src/app/not-found.tsx`            | 404 "Page not found"                                               |
+| unexpected failure | `src/app/error.tsx`                | "Something went wrong" + "Try again"                               |
 
 Every page renders per request (`dynamic = "force-dynamic"` in the root layout), because the CSP nonce is per request ([ADR-0014](../adr/0014-security-headers-and-csp.md)) and tasks live in server memory.
 
@@ -109,6 +111,49 @@ TaskCard
 
 Verified in a production build with headless Edge at 1280 and 360 px: open, Escape, backdrop click, delete and "already deleted" all behave as above, with only `task.delete` and `task.list` requests and no console errors.
 
+## Forms
+
+Create and edit share one form. The pages are Server Components; two small client components connect the form to a hook.
+
+```
+/tasks/new           CreateTaskForm  → useCreateTask()       → trpc.task.create
+/tasks/[id]/edit     EditTaskForm    → useTask(id)           → trpc.task.getById (SSR + HydrateClient)
+                                     → useUpdateTask(id)     → trpc.task.update
+                          └─ TaskForm (react-hook-form + zodResolver)
+                               FormField + Input / Textarea, SegmentedControl, Alert, Button
+```
+
+### Validation
+
+- `TaskForm` validates with `taskFormSchema`: the rules of `createTaskInputSchema`, which the server uses, plus an optional status ([ADR-0007](../adr/0007-zod-as-the-single-validation-source.md), [ADR-0021](../adr/0021-react-hook-form.md)).
+- Every task starts as `pending`, so the create page has no status field (`showStatus` is off) and `useCreateTask` sends only `title` and `description`. The server rejects a `status` on `task.create`. The edit page shows the status and sends every field to `task.update`.
+- The resolver runs in `raw` mode: the form submits the values as typed, and the server trims the title and turns an empty description into `null`.
+- Mode `onTouched`: a field shows its error after the user leaves it, then updates while they type. Submit is never disabled for validation; an invalid submit shows every message and focuses the first invalid field.
+- Every field reserves one line under the control for its message (and the description's `n/1000` counter). Without it, leaving an empty title on the way to **Create task** showed the error, pushed the button down between mouse-down and mouse-up, and the click was lost. Reserving the line keeps every control in place.
+
+### Submitting
+
+`TaskForm` takes `onSubmit(values) → Promise<SaveTaskResult>`. The hooks call the mutation and return one of:
+
+| Result                                                      | Form                                                               | Hook                                                                 |
+| ----------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| `saved`                                                     | stays locked until the page changes                                | toast "Task created" / "Changes saved", then `router.push("/tasks")` |
+| `failed` with `fieldErrors` (server `BAD_REQUEST`)          | `setError` under each field; focus on the first                    | —                                                                    |
+| `failed` without field errors (rate limit, network, server) | `Alert` at the top of the form until the next submit               | —                                                                    |
+| `not-found` (edit only)                                     | `Alert` "This task no longer exists." with a link back to the list | refreshes the list                                                   |
+
+- While the request is in flight, the button shows a spinner and "Saving…", text fields are read-only and the status radios are disabled. After `saved`, the form stays in that state (`isSubmitSuccessful`) until the navigation finishes, so the user cannot submit twice.
+- `onSuccess` invalidates `task.list` and, on update, writes the returned task into the `getById` cache. The invalidation runs inside `onSuccess`, so the spinner covers it.
+- Components never see tRPC errors: `toSaveTaskFailure()` (`src/features/tasks/save-task-result.ts`) maps them, using `getFieldErrors()` and `getErrorMessage()`.
+
+### Server rendering
+
+- The edit page awaits `fetchQuery(trpc.task.getById.queryOptions({ id }))`, and `useTask(id)` reads the same `{ id }` key, so the browser does not fetch the task again.
+- `NOT_FOUND` (unknown id) and `BAD_REQUEST` (an id that is not a UUID) become `notFound()`, which answers 404 before any HTML is sent.
+- Inputs also get `defaultValue`/`defaultChecked`, so the HTML already shows the task before react-hook-form takes over.
+
+Verified in a production build with headless Edge: title focused on `/tasks/new`; an empty submit shows "Title is required" and keeps focus on the title; create and edit return to the list with their toasts; an emptied description is saved as `null`; unknown and invalid ids answer 404; at 360 px the actions are full width with **Save changes** on top and the segments are 44 px tall; no console or CSP errors.
+
 ## Error messages
 
 `src/lib/get-error-message.ts` is the single place that turns errors into copy:
@@ -120,7 +165,7 @@ Verified in a production build with headless Edge at 1280 and 360 px: open, Esca
 | No response (network down, server unreachable)                                     | "Can't reach the server. Check your connection and try again."                                   |
 | Anything else                                                                      | the fallback                                                                                     |
 
-`hasErrorCode(error, code)` lets hooks branch on a code without touching tRPC types.
+`hasErrorCode(error, code)` lets hooks branch on a code without touching tRPC types. `getFieldErrors(error)` returns the per-field messages of a validation error (`data.zodError.fieldErrors`), or `{}`.
 
 ## Dates
 
@@ -128,4 +173,4 @@ The server and the browser can be in different time zones. `RelativeTime` render
 
 ## Bundle
 
-Client code imports task constants from `src/shared/task-constants.ts`, not from the Zod schema module. Importing one constant from `task.schema.ts` pulled Zod into the list page: the route went from 113 kB to 16 kB after the split. The form needs Zod and imports the schema on purpose.
+Client code imports task constants from `src/shared/task-constants.ts`, not from the Zod schema module. Importing one constant from `task.schema.ts` pulled Zod into the list page: the route went from 113 kB to 16 kB after the split. The form needs Zod and imports the schema on purpose: `/tasks/new` and `/tasks/[id]/edit` are about 116–119 kB (Zod and react-hook-form), and the list page stays at about 10 kB.

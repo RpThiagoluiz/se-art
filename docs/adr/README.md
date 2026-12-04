@@ -32,3 +32,4 @@ An ADR records one decision: the context, the options considered, what was chose
 | [0018](./0018-design-tokens-and-ui-primitives.md)          | Design tokens and UI primitives with Tailwind  | Accepted |
 | [0019](./0019-sonner-toasts.md)                            | sonner for toasts                              | Accepted |
 | [0020](./0020-component-tests.md)                          | Component tests with Testing Library and jsdom | Accepted |
+| [0021](./0021-react-hook-form.md)                          | react-hook-form with the Zod resolver          | Accepted |

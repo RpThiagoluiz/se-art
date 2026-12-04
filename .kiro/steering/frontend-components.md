@@ -56,19 +56,22 @@ export default async function TasksPage() {
 
 ## Feature folder (`src/features/tasks/`)
 
-| Path                 | Content                                                                                                                                                                                          |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `types.ts`           | `Task`, `TaskPage` from `inferRouterOutputs<AppRouter>` (type-only import)                                                                                                                       |
-| `task-list-query.ts` | `TASK_LIST_INPUT`, `getNextTaskPageParam` (shared by page and hook)                                                                                                                              |
-| `task-status.ts`     | `TASK_STATUS_LABELS` (display copy)                                                                                                                                                              |
-| `hooks/`             | `useTaskList()` (tasks of every loaded page, `hasMore`, `isLoadingMore`, `loadMoreFailed`, guarded `loadMore()`), `useDeleteTask()` (returns an outcome: `deleted`, `already-deleted`, `failed`) |
-| `components/`        | `TaskList`, `TaskCard`, `TaskStatusPill`, `DeleteTaskButton`, `LoadMore` (IntersectionObserver sentinel, status, Load more / Try again), `TaskListSkeleton`, `NewTaskLink`, `TasksPageHeader`    |
+| Path                  | Content                                                                                                                                                                                                                                                                                                                                          |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `types.ts`            | `Task`, `TaskPage` from `inferRouterOutputs<AppRouter>` (type-only import)                                                                                                                                                                                                                                                                       |
+| `task-list-query.ts`  | `TASK_LIST_INPUT`, `getNextTaskPageParam` (shared by page and hook)                                                                                                                                                                                                                                                                              |
+| `task-status.ts`      | `TASK_STATUS_LABELS` (display copy)                                                                                                                                                                                                                                                                                                              |
+| `task-form-values.ts` | `TaskFormValues` (`z.input` of `taskFormSchema`: title, description, optional status), `EMPTY_TASK_FORM_VALUES` (no status), `toTaskFormValues(task)`                                                                                                                                                                                            |
+| `save-task-result.ts` | `SaveTaskResult` (`saved`, `not-found`, `failed` with `message` and `fieldErrors`), `toSaveTaskFailure(error, fallback)`                                                                                                                                                                                                                         |
+| `hooks/`              | `useTaskList()` (tasks of every loaded page, `hasMore`, `isLoadingMore`, `loadMoreFailed`, guarded `loadMore()`), `useDeleteTask()` (returns an outcome: `deleted`, `already-deleted`, `failed`), `useTask(id)` (suspense read of `getById`), `useCreateTask()` / `useUpdateTask(id)` (return a `SaveTaskResult`; toast and navigate on success) |
+| `components/`         | `TaskList`, `TaskCard`, `TaskStatusPill`, `DeleteTaskButton`, `LoadMore` (IntersectionObserver sentinel, status, Load more / Try again), `TaskListSkeleton`, `NewTaskLink`, `TasksPageHeader`, `TaskForm`, `CreateTaskForm`, `EditTaskForm`                                                                                                      |
 
 ### Mutation hooks (`useDeleteTask` is the reference)
 
 - `useMutation(trpc.task.x.mutationOptions({ onSuccess, onError }))`. Refresh with `queryClient.invalidateQueries(trpc.task.list.pathFilter())` **inside** `onSuccess`, and return its promise: the mutation stays pending until the list is fresh, so the spinner covers the whole action.
 - The hook's action returns an outcome the component can branch on (close the dialog or keep it open). The component never inspects tRPC errors.
 - Toasts (`sonner`) are called in the hook, never in components. Expected messages come from `getErrorMessage(error, fallback)` and `hasErrorCode(error, code)` in `src/lib/get-error-message.ts`: server messages for expected codes, a generic message for `INTERNAL_SERVER_ERROR` and network failures.
+- Navigation after a mutation (`router.push` from `next/navigation`) also happens in the hook, after the toast.
 
 Client code imports constants and the `TaskStatus` type from `@/shared/task-constants`, never from `@/shared/schemas/task.schema` (that pulls Zod into the bundle). Only form code imports the schema, because it validates with it.
 
@@ -79,7 +82,7 @@ Client code imports constants and the `TaskStatus` type from `@/shared/task-cons
 
 ## Primitives (`components/ui`) and layout (`components/layout`)
 
-- Available now: `Button` + `ButtonLink` (shared `buttonClasses()`), `IconButton` + `IconButtonLink` (shared `iconButtonClasses()`, required `label`, tones `default`/`danger`), `Card` (`as` div/article/section), `StatusPill` (`tone`), `Alert` (error, `role="alert"`), `ConfirmDialog` (native `<dialog>`), `Skeleton` (decorative, `motion-safe` pulse), `RelativeTime`, `Spinner`, `EmptyState`; layout `AppHeader`, `PageContainer`, `PageHeader`. Add the rest of the inventory in `ui-ux.md` in the step that first uses each one, not before. `ConfirmDialog` does not accept `ref`: it owns `showModal()`/`close()`, and an outside ref could desync the `open` prop.
+- Available now: `Button` + `ButtonLink` (shared `buttonClasses()`), `IconButton` + `IconButtonLink` (shared `iconButtonClasses()`, required `label`, tones `default`/`danger`), `Card` (`as` div/article/section), `StatusPill` (`tone`), `Alert` (error, `role="alert"`), `ConfirmDialog` (native `<dialog>`), `Skeleton` (decorative, `motion-safe` pulse), `RelativeTime`, `Spinner`, `EmptyState`, `Input` (shared `fieldControlClasses`), `Textarea` (grows with `field-sizing-content`, 4 to ~10 rows), `FormField` (render prop: `{(field) => <Input {...field} />}` passes `id`, `aria-invalid`, `aria-describedby`; optional `count`), `SegmentedControl` (native radios; the rest props, such as `register()`'s, are spread onto every radio); layout `AppHeader`, `PageContainer`, `PageHeader`. Every primitive in the `ui-ux.md` inventory now exists. `ConfirmDialog` does not accept `ref`: it owns `showModal()`/`close()`, and an outside ref could desync the `open` prop.
 - Use `ButtonLink` for navigation that looks like a button (it renders `next/link`); `Button` for actions. `Button` defaults to `type="button"`.
 - Presentational only: no data fetching, no business rules, no feature imports.
 - Typed props that extend the native element props; spread the rest onto the element; accept `ref` as a prop (React 19).
@@ -94,10 +97,13 @@ Client code imports constants and the `TaskStatus` type from `@/shared/task-cons
 
 ## Forms
 
-- react-hook-form with `zodResolver` and the shared schema from `@/shared/schemas`. Validation mode `onTouched`.
-- `FormField` connects `label`, input `id`, error text, `aria-invalid` and `aria-describedby`.
-- Submit is never disabled for validation; on invalid submit, react-hook-form focuses the first invalid field. Submit is disabled with a spinner only while the request is in flight.
-- Backend validation errors are mapped to fields with `setError`; other errors show as an inline `Alert` at the top of the form (see `ui-ux.md`).
+- react-hook-form with `zodResolver(schema, undefined, { raw: true })` and the shared schema from `@/shared/schemas`. `raw` submits the values as typed; the server applies the schema's transforms (the parsed output, such as `description: null`, is not always a valid input). Validation mode `onTouched`.
+- `FormField` connects `label`, input `id`, error text, `aria-invalid` and `aria-describedby`. It always reserves the message line, so a blur error never moves the controls below it (a moving submit button loses the click).
+- Pass `defaultValue` / `defaultChecked` to inputs as well as `defaultValues` to `useForm`, so SSR HTML shows the values.
+- `TaskForm` renders the status only with `showStatus` (the edit page). `useCreateTask` picks `title` and `description` explicitly: a `status` key would make `task.create` fail.
+- Submit is never disabled for validation; on invalid submit, react-hook-form focuses the first invalid field. Submit is disabled with a spinner only while the request is in flight, and stays disabled after success (`isSubmitting || isSubmitSuccessful`) until the page changes.
+- The form's `onSubmit` returns a `SaveTaskResult`. Backend validation errors are mapped to fields with `setError`; other errors become a `root` error shown as an inline `Alert` at the top of the form (see `ui-ux.md`). The resolver replaces all errors on the next submit, which clears the alert.
+- Reference: `src/features/tasks/components/task-form.tsx`; flow in `docs/architecture/frontend.md#forms`.
 
 ## Styling and UX
 
