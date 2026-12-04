@@ -58,11 +58,34 @@ Verified in a production build with headless Edge: `/tasks` HTML contains the 10
 | State                     | How                                                                                          |
 | ------------------------- | -------------------------------------------------------------------------------------------- |
 | Loading (first page)      | none: the server awaits the data before sending HTML. Reading from memory takes microseconds |
+| Loading (next pages)      | 2 skeleton cards below the list, `aria-busy` on the list, "Loading more tasks…" announced    |
 | Empty                     | `TaskList` renders `EmptyState` ("No tasks yet") with a "New task" link                      |
 | Error on the server       | `fetchInfiniteQuery` throws → `src/app/error.tsx`                                            |
 | Error on a client refetch | `useSuspenseInfiniteQuery` keeps the data already shown                                      |
 
 There is no `loading.tsx` for `/tasks`. With one, Next.js streams the skeleton first, and the HTML without JavaScript shows the skeleton instead of the tasks.
+
+## Infinite scroll
+
+```
+TaskList
+  ├─ cards for every loaded page        useTaskList(): tasks = pages.flatMap(items)
+  ├─ TaskListSkeleton (2)                while the next page loads
+  └─ LoadMore                            sentinel + status + buttons
+       IntersectionObserver (400 px before the end) → loadMore()
+         └─ fetchNextPage() → GET /api/trpc/task.list?input={…, cursor: nextCursor}
+```
+
+- The first page comes from SSR; only the next pages are fetched in the browser, each with the `nextCursor` of the previous one ([ADR-0009](../adr/0009-cursor-pagination.md)).
+- Loading starts 400 px before the end of the list, so scrolling rarely waits.
+- The observer is recreated after each page. If the end is still in view (a tall screen), the next page loads at once, until the screen is full or nothing is left.
+- `loadMore()` does nothing while a page is loading or when there is no next page, so a fast scroll cannot request the same page twice.
+- After a failure, loading stops: "Couldn't load more tasks." and **Try again**, instead of retrying in a loop.
+- A visible **Load more** button does the same as scrolling, for keyboard and screen reader users.
+- "You're all caught up" appears at the end once more than one page was loaded; a list that fits in one page needs no end marker.
+- Deleting a task refetches every loaded page in order, so the list stays complete and in order.
+
+Verified in a production build with headless Edge (30 seeded tasks): 10 → 20 → 30 cards with two next-page requests at 1280 and 360 px, then the end message; at 1280×3200 the list fills itself to 30 without scrolling; no console errors.
 
 ## Deleting a task
 

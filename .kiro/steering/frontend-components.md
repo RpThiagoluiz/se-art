@@ -56,13 +56,13 @@ export default async function TasksPage() {
 
 ## Feature folder (`src/features/tasks/`)
 
-| Path                 | Content                                                                                         |
-| -------------------- | ----------------------------------------------------------------------------------------------- |
-| `types.ts`           | `Task`, `TaskPage` from `inferRouterOutputs<AppRouter>` (type-only import)                      |
-| `task-list-query.ts` | `TASK_LIST_INPUT`, `getNextTaskPageParam` (shared by page and hook)                             |
-| `task-status.ts`     | `TASK_STATUS_LABELS` (display copy)                                                             |
-| `hooks/`             | `useTaskList()`, `useDeleteTask()` (returns an outcome: `deleted`, `already-deleted`, `failed`) |
-| `components/`        | `TaskList`, `TaskCard`, `TaskStatusPill`, `DeleteTaskButton`, `NewTaskLink`, `TasksPageHeader`  |
+| Path                 | Content                                                                                                                                                                                          |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `types.ts`           | `Task`, `TaskPage` from `inferRouterOutputs<AppRouter>` (type-only import)                                                                                                                       |
+| `task-list-query.ts` | `TASK_LIST_INPUT`, `getNextTaskPageParam` (shared by page and hook)                                                                                                                              |
+| `task-status.ts`     | `TASK_STATUS_LABELS` (display copy)                                                                                                                                                              |
+| `hooks/`             | `useTaskList()` (tasks of every loaded page, `hasMore`, `isLoadingMore`, `loadMoreFailed`, guarded `loadMore()`), `useDeleteTask()` (returns an outcome: `deleted`, `already-deleted`, `failed`) |
+| `components/`        | `TaskList`, `TaskCard`, `TaskStatusPill`, `DeleteTaskButton`, `LoadMore` (IntersectionObserver sentinel, status, Load more / Try again), `TaskListSkeleton`, `NewTaskLink`, `TasksPageHeader`    |
 
 ### Mutation hooks (`useDeleteTask` is the reference)
 
@@ -79,7 +79,7 @@ Client code imports constants and the `TaskStatus` type from `@/shared/task-cons
 
 ## Primitives (`components/ui`) and layout (`components/layout`)
 
-- Available now: `Button` + `ButtonLink` (shared `buttonClasses()`), `IconButton` + `IconButtonLink` (shared `iconButtonClasses()`, required `label`, tones `default`/`danger`), `Card` (`as` div/article/section), `StatusPill` (`tone`), `Alert` (error, `role="alert"`), `ConfirmDialog` (native `<dialog>`), `RelativeTime`, `Spinner`, `EmptyState`; layout `AppHeader`, `PageContainer`, `PageHeader`. Add the rest of the inventory in `ui-ux.md` in the step that first uses each one, not before. `ConfirmDialog` does not accept `ref`: it owns `showModal()`/`close()`, and an outside ref could desync the `open` prop.
+- Available now: `Button` + `ButtonLink` (shared `buttonClasses()`), `IconButton` + `IconButtonLink` (shared `iconButtonClasses()`, required `label`, tones `default`/`danger`), `Card` (`as` div/article/section), `StatusPill` (`tone`), `Alert` (error, `role="alert"`), `ConfirmDialog` (native `<dialog>`), `Skeleton` (decorative, `motion-safe` pulse), `RelativeTime`, `Spinner`, `EmptyState`; layout `AppHeader`, `PageContainer`, `PageHeader`. Add the rest of the inventory in `ui-ux.md` in the step that first uses each one, not before. `ConfirmDialog` does not accept `ref`: it owns `showModal()`/`close()`, and an outside ref could desync the `open` prop.
 - Use `ButtonLink` for navigation that looks like a button (it renders `next/link`); `Button` for actions. `Button` defaults to `type="button"`.
 - Presentational only: no data fetching, no business rules, no feature imports.
 - Typed props that extend the native element props; spread the rest onto the element; accept `ref` as a prop (React 19).

@@ -26,7 +26,7 @@ Two Vitest projects in `vitest.config.mts`, picked by **file extension**:
 
 On Windows, run Vitest from a path with an uppercase drive letter (`C:\...`): with `c:\...` it loads itself twice and every file fails with "failed to find the current suite". The Kiro Stop hook normalizes this itself.
 
-A component test must be `.tsx`, or it runs without a DOM. JSX is compiled with React's automatic runtime (`oxc.jsx` in the config), because `tsconfig.json` keeps `jsx: "preserve"` for Next.js. jsdom has no `HTMLDialogElement.showModal()`/`close()`; `test/setup-dom.ts` stubs them (sets/removes `open`, fires `close`). Real dialog behavior (focus, Escape, backdrop) is checked in a browser.
+A component test must be `.tsx`, or it runs without a DOM. JSX is compiled with React's automatic runtime (`oxc.jsx` in the config), because `tsconfig.json` keeps `jsx: "preserve"` for Next.js. jsdom has no `HTMLDialogElement.showModal()`/`close()`; `test/setup-dom.ts` stubs them (sets/removes `open`, fires `close`). Real dialog behavior (focus, Escape, backdrop) is checked in a browser. jsdom has no `IntersectionObserver` either: `test/setup-dom.ts` installs one that never fires; a test that needs to trigger it replaces it with `vi.stubGlobal("IntersectionObserver", …)` and calls the captured callback (see `load-more.test.tsx`). To keep a request in flight, give the test repository a gate (`Promise.withResolvers()`, see `use-task-list.test.tsx`).
 
 ## What to test
 
