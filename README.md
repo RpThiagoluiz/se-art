@@ -26,10 +26,11 @@ cp .env.example .env.local   # optional: set SEED_TASKS=true for 30 sample tasks
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000 (redirects to `/tasks`).
 
 | URL           | What                                                            |
 | ------------- | --------------------------------------------------------------- |
+| `/tasks`      | Task list, rendered on the server                               |
 | `/api/health` | Health check                                                    |
 | `/api/trpc`   | tRPC API for tasks ([contract](./docs/architecture/backend.md)) |
 
