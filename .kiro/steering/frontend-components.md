@@ -20,14 +20,42 @@ fileMatchPattern:
 - A hook adds behavior around the call: toast, cache invalidation, error mapping, shared inputs. Thin read hooks (`useTask(id)`) exist to keep that boundary consistent.
 - SSR: Server Components use `@/trpc/server` (await the query, then wrap in `HydrateClient`). The server and the client use the **same input constant**, so the query key matches and the client does not refetch.
 - Types come from `AppRouter` and `z.infer`. Never redeclare a server type on the client.
+- These boundaries are ESLint errors (`@typescript-eslint/no-restricted-imports` in `eslint.config.mjs`). Do not disable them; move the code to the right layer instead.
+
+### tRPC bindings (`src/trpc/`)
+
+| File              | Use from                           | Content                                                                                           |
+| ----------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `query-client.ts` | both                               | `makeQueryClient()`: `staleTime` 30 s, superjson in dehydrate/hydrate, pending queries dehydrated |
+| `client.tsx`      | feature hooks; `app/providers.tsx` | `TRPCReactProvider`, `useTRPC()`; `httpBatchLink` with superjson                                  |
+| `server.tsx`      | Server Components (`page.tsx`)     | `getQueryClient()` (per request), `trpc` options proxy (in-process calls), `HydrateClient`        |
+
+Server Component pattern:
+
+```tsx
+export default async function TasksPage() {
+  await getQueryClient().prefetchInfiniteQuery(
+    trpc.task.list.infiniteQueryOptions(TASK_LIST_INPUT, { getNextPageParam }),
+  );
+  return (
+    <HydrateClient>
+      <TaskList />
+    </HydrateClient>
+  );
+}
+```
+
+`app/providers.tsx` mounts `TRPCReactProvider` and the sonner `Toaster` once, in the root layout.
 
 ## Server vs client components
 
 - Server Components by default. Add `'use client'` only to the smallest component that needs state, effects or event handlers.
 - Pages (`app/**/page.tsx`) stay thin: fetch/prefetch and compose feature components.
 
-## Primitives (`components/ui`)
+## Primitives (`components/ui`) and layout (`components/layout`)
 
+- Available now: `Button` + `ButtonLink` (shared `buttonClasses()`), `Spinner`, `EmptyState`; layout `AppHeader`, `PageContainer`, `PageHeader`. Add the rest of the inventory in `ui-ux.md` in the step that first uses each one, not before.
+- Use `ButtonLink` for navigation that looks like a button (it renders `next/link`); `Button` for actions. `Button` defaults to `type="button"`.
 - Presentational only: no data fetching, no business rules, no feature imports.
 - Typed props that extend the native element props; spread the rest onto the element; accept `ref` as a prop (React 19).
 - Variants through a typed map plus `cn()` (`clsx` + `tailwind-merge`). The consumer's `className` always merges last.

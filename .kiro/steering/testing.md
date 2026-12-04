@@ -17,6 +17,17 @@ fileMatchPattern:
 
 Vitest for everything. Testing Library + jsdom for components. No E2E in this project.
 
+Two Vitest projects in `vitest.config.mts`, picked by **file extension**:
+
+| Extension    | Project | Environment                                                                      |
+| ------------ | ------- | -------------------------------------------------------------------------------- |
+| `*.test.ts`  | `node`  | Node: server, shared code, route handlers, middleware                            |
+| `*.test.tsx` | `dom`   | jsdom, with `test/setup-dom.ts` (jest-dom matchers, `cleanup()` after each test) |
+
+On Windows, run Vitest from a path with an uppercase drive letter (`C:\...`): with `c:\...` it loads itself twice and every file fails with "failed to find the current suite". The Kiro Stop hook normalizes this itself.
+
+A component test must be `.tsx`, or it runs without a DOM. JSX is compiled with React's automatic runtime (`oxc.jsx` in the config), because `tsconfig.json` keeps `jsx: "preserve"` for Next.js. jsdom has no `HTMLDialogElement.showModal()`: stub it in the test that needs it, with a comment.
+
 ## What to test
 
 | Target             | Focus                                                                                                                           |

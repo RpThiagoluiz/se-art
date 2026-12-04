@@ -22,8 +22,9 @@ src/
 ├── trpc/                 # tRPC bindings for React: query-client, client.tsx, server.tsx
 ├── features/<name>/      # Frontend feature: components/, hooks/, query inputs
 ├── components/ui/        # Presentational primitives, no business rules
+├── components/layout/    # App shell pieces: AppHeader, PageContainer, PageHeader
 └── lib/                  # Small framework-agnostic helpers (cn, formatting, error messages)
-test/                     # Test-only stubs (e.g. server-only), not test files
+test/                     # Test setup and stubs (setup-dom.ts, server-only stub), not test files
 docs/                     # External documentation (architecture, technical, adr, frontend)
 .github/                  # CI workflow, pull request template
 .kiro/                    # Steering, hooks, skills
@@ -38,16 +39,16 @@ Dependencies point inward: `router → service → repository interface ← in-m
 
 ## Import rules
 
-These become ESLint `no-restricted-imports` rules as each layer is created.
+Enforced by ESLint (`@typescript-eslint/no-restricted-imports` in `eslint.config.mjs`). In flat config a later block replaces a rule instead of merging it, so each file must match only one of those blocks.
 
-| Layer                           | May import                                                                    | Must not import                           |
-| ------------------------------- | ----------------------------------------------------------------------------- | ----------------------------------------- |
-| `components/ui/**`              | `@/lib/**`, React, `lucide-react`                                             | features, `@/trpc/**`, `@/server/**`      |
-| `features/*/components/**`      | `@/components/ui/**`, own hooks, `@/lib/**`, `@/shared/**`                    | `@/trpc/**`, `@tanstack/*`, `@/server/**` |
-| `features/*/hooks/**`           | `@/trpc/client`, `@tanstack/react-query`, `sonner`, `@/shared/**`, `@/lib/**` | `@/trpc/server`, `@/server/**`            |
-| `app/**`                        | client-safe modules; `@/trpc/server` in Server Components only                | `@/server/**`                             |
-| `server/**`                     | `@/shared/**`, `@/config/**`                                                  | `app`, `features`, `components`, `trpc`   |
-| any client code → `@/server/**` | `import type { AppRouter }` only                                              | runtime imports                           |
+| Layer                                                                               | May import                                                                                      | Must not import (lint error)                                       |
+| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `components/**` (`ui`, `layout`)                                                    | `@/lib/**`, React, `next/link`, `lucide-react`                                                  | `@/features/*`, `@/trpc/*`, `@/server/*`, `@tanstack/*`            |
+| `features/*/components/**`                                                          | `@/components/**`, own hooks, `@/lib/**`, `@/shared/**`, server **types**                       | `@/trpc/*`, `@tanstack/*`, `@/server/*` at runtime                 |
+| `features/*/hooks/**`                                                               | `@/trpc/client`, `@tanstack/react-query`, `sonner`, `@/shared/**`, `@/lib/**`, server **types** | `@/trpc/server`, `@/server/*` at runtime                           |
+| `app/**` (except `app/api/**`), `lib/**`, `trpc/client.tsx`, `trpc/query-client.ts` | client-safe modules; `@/trpc/server` in Server Components; server **types**                     | `@/server/*` at runtime                                            |
+| `app/api/**`                                                                        | `@/server/**` (route handlers are server code)                                                  | —                                                                  |
+| `server/**`                                                                         | `@/shared/**`, `@/config/**`                                                                    | `@/app/*`, `@/features/*`, `@/components/*`, `@/trpc/*`, `@/lib/*` |
 
 ## Naming
 

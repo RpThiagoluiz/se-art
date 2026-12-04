@@ -5,7 +5,19 @@
 // Exit 1 sends stderr back to the agent and keeps it working until the checks pass.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  writeFileSync,
+} from "node:fs";
+
+// Kiro may start this script with a lowercase drive letter (`c:\...`) on Windows.
+// Vitest then loads itself twice under two spellings of the same path and every test
+// file fails with "failed to find the current suite". The native realpath restores
+// the canonical casing (`C:\...`) for this process and the `npm` it spawns.
+process.chdir(realpathSync.native(process.cwd()));
 
 const CACHE_FILE = "node_modules/.cache/kiro-validate.sha256";
 const OUTPUT_TAIL_LINES = 80;

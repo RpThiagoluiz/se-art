@@ -49,6 +49,6 @@ Git hooks (Husky): pre-commit runs lint-staged (ESLint + Prettier on staged file
 - **Every new dependency ships with an ADR** in `docs/adr/`, in the same change. Prefer what the platform and the current stack already provide before adding a library.
 - **The agent never commits.** Do not run `git commit`, `git push`, `git add`, or create branches or PRs. Leave changes in the working tree and report them; the user reviews and commits manually.
 - **Conventional Commits** (enforced by commitlint, free scopes): `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`, `ci:`, `build:`. Suggest a message when reporting a finished step.
-- **Comments explain why**, never what. Decisions that are not obvious from the code get a short comment or an ADR.
+- **Avoid comments in `src/`.** Decisions and explanations live in `docs/` (ADRs, architecture, technical) and in steering. Do not restate them in code, and do not add JSDoc to props or functions whose names already say what they do. When a file's design is not obvious, a one-line pointer to its ADR is enough (`/* Design tokens: docs/adr/0018-... */`). A short comment is acceptable only for a non-obvious line whose reason is documented nowhere, such as a workaround; document it instead when possible.
 - **Security by default**: validate at every trust boundary, no secrets in code or logs, no stack traces in production responses, no `dangerouslySetInnerHTML`.
 - **Small steps**: a change is done only when lint, typecheck, tests and build pass.

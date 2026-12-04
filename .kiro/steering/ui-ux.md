@@ -171,6 +171,22 @@ Use semantic tokens from `@theme` in `globals.css` only; never hex values or raw
 
 Contrast rules (measured): white on blue 6.3:1, blue on mint 5.2:1, white on pink only 3.5:1 (use `accent-strong`), pink on blue 1.8:1 (**never**). The "New task" CTA sits on mint, never on the blue bar. Focus ring: 2 px `accent-strong`, 2 px offset; white on the blue top bar. Delete is red, never pink.
 
+#### Token classes available in code (`src/app/globals.css`)
+
+The default Tailwind palette is removed (`--color-*: initial`): only these colors exist. A raw class like `bg-red-500` generates no CSS.
+
+| Group    | Classes (`bg-`, `text-`, `border-`, `outline-`, `ring-` prefixes)                                                                |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Surfaces | `surface`, `surface-raised`, `surface-hover` (hover on mint or white)                                                            |
+| Text     | `foreground`, `muted`                                                                                                            |
+| Lines    | `border` (decorative, also the default border color), `input` (control boundaries, 3.6:1)                                        |
+| Primary  | `primary`, `primary-hover`, `primary-foreground`                                                                                 |
+| Accent   | `accent` (indicators only), `accent-strong` (text, white-text backgrounds, focus), `accent-hover`, `accent-foreground`           |
+| Feedback | `danger`, `danger-strong` (text on `danger-soft`, hover), `danger-soft`, `danger-foreground`, `warning` (counter near the limit) |
+| Status   | `status-pending`, `status-in-progress`, `status-completed` (text and dot) with `-soft` backgrounds                               |
+
+`Button` variants map to them: `primary` → `bg-primary`; `accent` → `bg-accent-strong` (white text needs 5.2:1); `secondary` → white with `border-input`; `ghost` → `hover:bg-surface-hover`; `danger` → `bg-danger`. Focus uses `outline` (visible in forced-colors mode), not `ring`.
+
 ## Components
 
 | Layer      | Components                                                                                                                                                                                                                                                                                                  |
