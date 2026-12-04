@@ -43,18 +43,12 @@ fileMatchPattern:
 
 - react-hook-form with `zodResolver` and the shared schema from `@/shared/schemas`. Validation mode `onTouched`.
 - `FormField` connects `label`, input `id`, error text, `aria-invalid` and `aria-describedby`.
-- Submit is disabled with a spinner while submitting.
-- Backend validation errors are mapped to fields with `setError`; other errors go to a toast.
+- Submit is never disabled for validation; on invalid submit, react-hook-form focuses the first invalid field. Submit is disabled with a spinner only while the request is in flight.
+- Backend validation errors are mapped to fields with `setError`; other errors show as an inline `Alert` at the top of the form (see `ui-ux.md`).
 
-## Styling and colors
+## Styling and UX
 
-- Only semantic tokens from `@theme` in `globals.css` (`bg-surface`, `bg-primary`, `text-primary-foreground`, `bg-accent`, `ring-accent-strong`, `bg-danger`, `status-*`). **No hex values or raw Tailwind palette colors in components.**
-- 60/30/10: Vintage Mint `#e6ebda` (surface, 60%), Placid Blue `#2e5fa8` (primary, 30%), Punk Pink `#ff2d87` (accent, 10%). White for raised surfaces (cards, form panel).
-- Pink is never placed on blue. Text or buttons with white text on pink use the darker accent shade (`accent-strong`), because white on `#ff2d87` is only 3.5:1.
-- Delete uses the danger color (red), outline style, an icon and a confirmation. It is never pink.
-- Status pills: light background, dark text, always with a text label.
-- Mobile first. Check 360, 768 and 1280 px. Touch targets at least 44 px.
-- Motion is short and disabled under `prefers-reduced-motion`.
+Visual and interaction rules (layout, spacing, type, colors, forms UX, feedback copy, states, accessibility, motion) live in `ui-ux.md`. Follow it for every screen and component. In short: semantic color tokens only (no hex or raw palette colors), 44 px targets, mobile first, motion last and disabled under `prefers-reduced-motion`.
 
 ## Security
 
