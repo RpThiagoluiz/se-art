@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
+// The CSP nonce is generated per request (src/middleware.ts). A page rendered at build
+// time would carry no nonce and its scripts would be blocked, so every page renders
+// per request. The task list needs that anyway: its data lives in server memory.
+export const dynamic = "force-dynamic";
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
