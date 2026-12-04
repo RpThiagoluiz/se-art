@@ -19,6 +19,7 @@
     "prepare": "husky"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.10",
     "@tanstack/react-query": "^5.108.4",
     "@trpc/client": "^11.36.3",
     "@trpc/server": "^11.36.3",
@@ -28,6 +29,7 @@
     "next": "15.5.29",
     "react": "19.1.10",
     "react-dom": "19.1.10",
+    "react-hook-form": "^7.92.0",
     "server-only": "^0.0.1",
     "sonner": "^2.0.8",
     "superjson": "^2.2.7",
