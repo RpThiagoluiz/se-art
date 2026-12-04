@@ -12,6 +12,7 @@ export interface ListTasksParams {
   after?: TaskCursor;
 }
 
+// Repository behind an interface: docs/adr/0008-in-memory-repository-behind-an-interface.md
 // The port between use cases and storage. Async on purpose: a database implementation
 // can replace the in-memory one without changing the service.
 export interface TaskRepository {

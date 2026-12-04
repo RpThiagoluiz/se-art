@@ -1,16 +1,25 @@
 import { z } from "zod";
+import {
+  DEFAULT_TASK_STATUS,
+  TASK_DESCRIPTION_MAX_LENGTH,
+  TASK_LIST_DEFAULT_LIMIT,
+  TASK_LIST_MAX_LIMIT,
+  TASK_STATUSES,
+  TASK_TITLE_MAX_LENGTH,
+} from "../task-constants";
 
+// Validation source: docs/adr/0007-zod-as-the-single-validation-source.md
 // Single source of truth for task input rules. The tRPC router validates with these
 // schemas and the form reuses them, so client and server can never disagree.
 
-export const TASK_TITLE_MAX_LENGTH = 120;
-export const TASK_DESCRIPTION_MAX_LENGTH = 1000;
-export const TASK_LIST_DEFAULT_LIMIT = 10;
-export const TASK_LIST_MAX_LIMIT = 50;
-
-export const TASK_STATUSES = ["pending", "in_progress", "completed"] as const;
-export const DEFAULT_TASK_STATUS =
-  "pending" satisfies (typeof TASK_STATUSES)[number];
+export {
+  DEFAULT_TASK_STATUS,
+  TASK_DESCRIPTION_MAX_LENGTH,
+  TASK_LIST_DEFAULT_LIMIT,
+  TASK_LIST_MAX_LIMIT,
+  TASK_STATUSES,
+  TASK_TITLE_MAX_LENGTH,
+};
 
 export const taskStatusSchema = z.enum(TASK_STATUSES);
 
@@ -39,7 +48,6 @@ const descriptionSchema = z
 export const createTaskInputSchema = z.strictObject({
   title: titleSchema,
   description: descriptionSchema.optional().transform((value) => value ?? null),
-  status: taskStatusSchema.default(DEFAULT_TASK_STATUS),
 });
 
 // Partial update: an absent field stays unchanged; `description: null` or `""` clears it.
@@ -47,6 +55,10 @@ export const updateTaskInputSchema = z.strictObject({
   id: taskIdSchema,
   title: titleSchema.optional(),
   description: descriptionSchema.nullable().optional(),
+  status: taskStatusSchema.optional(),
+});
+
+export const taskFormSchema = createTaskInputSchema.extend({
   status: taskStatusSchema.optional(),
 });
 

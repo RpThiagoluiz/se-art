@@ -135,7 +135,7 @@ jobs:
             --data-urlencode 'input={"json":{"limit":5}}' | grep -q '"nextCursor"'
 
           echo "Pages carry a nonce-based CSP"
-          curl --fail --silent --show-error --output /dev/null --dump-header - "$base/" \
+          curl --fail --silent --show-error --output /dev/null --dump-header - "$base/tasks" \
             | grep -qi '^content-security-policy:.*nonce-'
 
           echo "The app does not run as root"

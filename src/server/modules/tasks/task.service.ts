@@ -3,6 +3,7 @@ import type {
   ListTasksInput,
   UpdateTaskInput,
 } from "@/shared/schemas/task.schema";
+import { DEFAULT_TASK_STATUS } from "@/shared/task-constants";
 import { decodeTaskCursor, encodeTaskCursor } from "./task-cursor";
 import type { Task, TaskPage } from "./task.entity";
 import { TaskNotFoundError } from "./task.errors";
@@ -47,7 +48,7 @@ export function createTaskService({
       id: generateId(),
       title: input.title,
       description: input.description,
-      status: input.status,
+      status: DEFAULT_TASK_STATUS,
       createdAt: now(),
     };
     await repository.insert(task);

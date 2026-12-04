@@ -3,6 +3,7 @@ interface CspOptions {
   isDev: boolean;
 }
 
+// Policy and trade-offs: docs/adr/0014-security-headers-and-csp.md
 /**
  * Nonce-based Content-Security-Policy. Only scripts carrying this request's nonce run
  * ('strict-dynamic' also trusts scripts they load), so an injected <script> does not.

@@ -62,6 +62,16 @@ describe("task router", () => {
       ).rejects.toMatchObject({ code: "BAD_REQUEST" });
     });
 
+    it("rejects a status on create with BAD_REQUEST: every task starts as pending", async () => {
+      const caller = createTestCaller();
+
+      await expect(
+        // @ts-expect-error -- `status` is not part of the create input.
+        caller.task.create({ title: "A", status: "completed" }),
+      ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+      expect((await caller.task.list({})).items).toEqual([]);
+    });
+
     it("rejects a malformed id with BAD_REQUEST", async () => {
       const caller = createTestCaller();
 
