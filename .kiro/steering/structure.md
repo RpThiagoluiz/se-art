@@ -25,7 +25,7 @@ src/
 └── lib/                  # Small framework-agnostic helpers (cn, formatting, error messages)
 test/                     # Test-only stubs (e.g. server-only), not test files
 docs/                     # External documentation (architecture, technical, adr, frontend)
-.github/                  # CI workflow
+.github/                  # CI workflow, pull request template
 .kiro/                    # Steering, hooks, skills
 Dockerfile, docker-compose.yml, .dockerignore   # production image and local run
 ```
