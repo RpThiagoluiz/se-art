@@ -2,6 +2,7 @@ import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 import { appRouter } from "@/server/routers/_app";
 import { createTRPCContext } from "@/server/trpc/context";
 
+// tRPC over HTTP: docs/adr/0010-trpc-api-layer.md
 function handler(req: Request) {
   return fetchRequestHandler({
     endpoint: "/api/trpc",

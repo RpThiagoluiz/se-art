@@ -14,6 +14,7 @@ Backend (tRPC):
 
 - Task CRUD: `task.list` (cursor-paginated), `task.getById`, `task.create`, `task.update`, `task.delete`.
 - A task cannot be created without a title.
+- Every task is created as `pending`. The status changes only through `task.update` (the edit page); `task.create` rejects a `status`.
 - Operations fail with meaningful errors (for example, updating a task that does not exist returns `NOT_FOUND`).
 
 Frontend:
@@ -32,13 +33,13 @@ Operations:
 
 The statement names the fields in Portuguese. The code uses English everywhere; the mapping is documented in an ADR and in the README.
 
-| Statement     | Code          | Notes                                           |
-| ------------- | ------------- | ----------------------------------------------- |
-| `id`          | `id`          | generated (`crypto.randomUUID()`)               |
-| `titulo`      | `title`       | required, trimmed                               |
-| `descricao`   | `description` | optional                                        |
-| `dataCriacao` | `createdAt`   | `Date`, set by the server                       |
-| _(added)_     | `status`      | `pending` (default), `in_progress`, `completed` |
+| Statement     | Code          | Notes                                                                        |
+| ------------- | ------------- | ---------------------------------------------------------------------------- |
+| `id`          | `id`          | generated (`crypto.randomUUID()`)                                            |
+| `titulo`      | `title`       | required, trimmed                                                            |
+| `descricao`   | `description` | optional                                                                     |
+| `dataCriacao` | `createdAt`   | `Date`, set by the server                                                    |
+| _(added)_     | `status`      | `pending` (every new task), `in_progress`, `completed`; changed on edit only |
 
 ## Out of scope
 

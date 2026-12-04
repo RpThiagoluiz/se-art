@@ -4,11 +4,11 @@
     {
       "name": "UI component guideline check",
       "trigger": "PostFileCreate",
-      "description": "When a file is created in src/components/ui, review it against the primitive component rules and the UI/UX guide.",
-      "matcher": "src[\\\\/]components[\\\\/]ui[\\\\/].+\\.tsx$",
+      "description": "When a component file (not a test) is created in src/components/ui or src/components/layout, review it against the primitive component rules and the UI/UX guide.",
+      "matcher": "src[\\\\/]components[\\\\/](ui|layout)[\\\\/](?!.*\\.test\\.tsx$)[^\\\\/]+\\.tsx$",
       "action": {
         "type": "agent",
-        "prompt": "A UI primitive was just created in src/components/ui. Before finishing, check it against .kiro/steering/frontend-components.md (Primitives section): presentational only with no data fetching or feature imports; props extend the native element props and are spread onto the element; ref accepted as a prop; variants through a typed map plus cn() with the consumer className merged last; visible focus, disabled and aria-busy when loading, aria-label on icon-only buttons. Then check it against .kiro/steering/ui-ux.md: only semantic color tokens (no hex or raw palette colors), spacing and type from the token tables, 44 px interactive targets, text inputs at least text-base, no meaning conveyed by color alone, motion only through CSS and disabled under prefers-reduced-motion. Fix any gap and mention it in your reply."
+        "prompt": "A shared component was just created in src/components/ui or src/components/layout. Before finishing, check it against .kiro/steering/frontend-components.md (Primitives section): presentational only with no data fetching or feature imports; props extend the native element props and are spread onto the element; ref accepted as a prop; variants through a typed map plus cn() with the consumer className merged last; visible focus, disabled and aria-busy when loading, aria-label on icon-only buttons. Then check it against .kiro/steering/ui-ux.md: only semantic color tokens (no hex or raw palette colors), spacing and type from the token tables, 44 px interactive targets, text inputs at least text-base, no meaning conveyed by color alone, motion only through CSS and disabled under prefers-reduced-motion. Fix any gap and mention it in your reply."
       }
     }
   ]

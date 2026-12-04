@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 
+// Security headers: docs/adr/0014-security-headers-and-csp.md
 // Headers that do not change per request. The Content-Security-Policy needs a nonce
 // per request, so it is set in src/middleware.ts instead.
 const securityHeaders = [
@@ -15,8 +16,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  // Self-contained server (.next/standalone) with only the files it needs, so the
-  // Docker image ships no dev dependencies and runs without `npm install`.
+  // Self-contained server for the Docker image: docs/adr/0015-docker-image-and-compose.md
   output: "standalone",
 
   // Do not advertise the framework in every response.
@@ -24,6 +24,10 @@ const nextConfig: NextConfig = {
 
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
+  },
+
+  async redirects() {
+    return [{ source: "/", destination: "/tasks", permanent: false }];
   },
 };
 

@@ -1,4 +1,5 @@
 # syntax=docker/dockerfile:1
+# Decisions: docs/adr/0015-docker-image-and-compose.md; usage: docs/technical/docker.md
 
 # Pinned to the Node major (same as .nvmrc): security patches arrive on rebuild,
 # breaking upgrades do not.

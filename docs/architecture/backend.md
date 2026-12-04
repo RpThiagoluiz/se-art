@@ -35,13 +35,14 @@ All under the `task` router. Input rules come from `src/shared/schemas/task.sche
 | -------------- | -------- | -------------------------------------------------------- | ----------------------------------------------- | ----------------------------------------------- |
 | `task.list`    | query    | `{ limit?: 1–50 (default 10), cursor?: string \| null }` | `{ items: Task[], nextCursor: string \| null }` | `BAD_REQUEST` (invalid cursor or limit)         |
 | `task.getById` | query    | `{ id: uuid }`                                           | `Task`                                          | `BAD_REQUEST`, `NOT_FOUND`                      |
-| `task.create`  | mutation | `{ title, description?, status? }`                       | `Task`                                          | `BAD_REQUEST`, `TOO_MANY_REQUESTS`              |
+| `task.create`  | mutation | `{ title, description? }`                                | `Task` with `status: "pending"`                 | `BAD_REQUEST`, `TOO_MANY_REQUESTS`              |
 | `task.update`  | mutation | `{ id, title?, description?, status? }`                  | `Task`                                          | `BAD_REQUEST`, `NOT_FOUND`, `TOO_MANY_REQUESTS` |
 | `task.delete`  | mutation | `{ id: uuid }`                                           | the deleted `Task`                              | `BAD_REQUEST`, `NOT_FOUND`, `TOO_MANY_REQUESTS` |
 
 - `list` returns newest first; pass `nextCursor` back to get the next page ([ADR-0009](../adr/0009-cursor-pagination.md)).
 - `update` is partial: an absent field is unchanged; `description: null` or `""` clears it.
-- Write inputs reject unknown keys, so `id` and `createdAt` cannot be set by clients.
+- Every task starts as `pending`: `create` sets it, and the status changes only through `update`.
+- Write inputs reject unknown keys, so `id` and `createdAt` cannot be set by clients, and `create` rejects a `status` with `BAD_REQUEST`.
 
 ## Wire format
 

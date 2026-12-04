@@ -25,12 +25,13 @@ What the app does to stay safe, where it lives, and what it deliberately does no
 
 ## Server and configuration
 
-| Measure                                                                                | Where                                                                                     |
-| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Server modules import `server-only`; client code may import `AppRouter` only as a type | `src/server/**`, `src/config/env.ts`                                                      |
-| Environment validated at startup; invalid values stop the server                       | `src/config/env.ts`                                                                       |
-| Sample data is off by default (`SEED_TASKS=false`)                                     | [environment variables](./environment-variables.md)                                       |
-| The health endpoint exposes only status, app version, uptime and time                  | `src/server/modules/health/health.service.ts`, [ADR-0013](../adr/0013-health-endpoint.md) |
+| Measure                                                                                                                       | Where                                                                                     |
+| ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Server modules import `server-only`; importing them from client code fails the build                                          | `src/server/**`, `src/config/env.ts`, `src/trpc/server.tsx`                               |
+| Layer boundaries are lint errors: client code may import server **types** only; UI components cannot reach tRPC or the server | `eslint.config.mjs` (`@typescript-eslint/no-restricted-imports`)                          |
+| Environment validated at startup; invalid values stop the server                                                              | `src/config/env.ts`                                                                       |
+| Sample data is off by default (`SEED_TASKS=false`)                                                                            | [environment variables](./environment-variables.md)                                       |
+| The health endpoint exposes only status, app version, uptime and time                                                         | `src/server/modules/health/health.service.ts`, [ADR-0013](../adr/0013-health-endpoint.md) |
 
 ## Code and supply chain
 

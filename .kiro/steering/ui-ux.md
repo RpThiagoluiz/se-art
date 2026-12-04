@@ -59,28 +59,28 @@ Unknown routes and missing tasks are **404**, never 403: there is no authenticat
 - **Card**: `surface-raised`, `rounded-xl`, `border`, `shadow-sm`, `p-4 sm:p-5`, internal `gap-2`.
   - Row 1: title (`text-base font-medium`, `line-clamp-2`) and `TaskStatusPill` (`shrink-0`).
   - Row 2: description (`text-sm` muted, `line-clamp-2`), omitted when `null`.
-  - Row 3: relative time (`text-xs` muted, `<time dateTime>`; full date in `title`) and actions on the right.
+  - Row 3: creation date and time (`text-xs` muted, `<time dateTime>`, US format "Dec 4, 2026, 3:45 PM") and actions on the right.
 - **Actions always visible** (touch has no hover): Edit (link, pencil) and Delete (button, trash), both icon buttons with `aria-label` and a 44×44 px hit area. The title also links to the edit page.
-- **Delete**: trash → `ConfirmDialog` ("Delete "{title}"? This can't be undone.", Cancel / Delete). Delete shows a spinner while pending. Success: close, toast "Task deleted", remove the card. Failure: keep the dialog open with the message; `NOT_FOUND` closes it, toasts "This task was already deleted." and refreshes the list.
-- **Infinite scroll**: an `IntersectionObserver` sentinel loads the next page; 2 skeleton cards while loading; "You're all caught up" at the end; inline "Couldn't load more tasks" + "Try again" on failure. A visible "Load more" button stays as the keyboard and screen-reader fallback.
+- **Delete**: trash → `ConfirmDialog` ("Delete "{title}"? This can't be undone.", Cancel / Delete). Delete shows a spinner while pending. Success: close, toast "Task deleted", remove the card, move focus to the next card's title (the previous one if it was the last, the empty state's "New task" link if none is left). Failure: keep the dialog open with the message; `NOT_FOUND` closes it, toasts "This task was already deleted." and refreshes the list.
+- **Infinite scroll**: an `IntersectionObserver` sentinel loads the next page 400 px before the end; 2 skeleton cards while loading; "You're all caught up" at the end, only once more than one page was loaded; inline "Couldn't load more tasks." + "Try again" on failure, with no automatic retry. A visible "Load more" button stays as the keyboard and screen-reader fallback.
 - **Empty state**: icon, "No tasks yet", "Create your first task to get started.", button "New task".
 
 ## Create and edit forms
 
 - One `TaskForm` for both pages. Titles "New task" / "Edit task"; submit labels "Create task" / "Save changes".
 - White form card: `rounded-xl border shadow-sm p-5 sm:p-6`.
-- Fields: Title (required), Description (optional), Status (segmented control).
+- Fields: Title (required), Description (optional). The edit page adds Status (segmented control). The create page has no status: every new task starts as `pending`.
 - Success: navigate to `/tasks`, toast "Task created" or "Changes saved". Cancel and "← Tasks" go to `/tasks`.
 
 ### Field anatomy (`FormField`)
 
-| Part                  | Rule                                                                                          |
-| --------------------- | --------------------------------------------------------------------------------------------- |
-| Label                 | above the input, `text-sm font-medium`; only optional fields carry "(optional)" in muted text |
-| Label → input         | `gap-1.5`                                                                                     |
-| Input → hint or error | `gap-1.5`; error is `text-sm` danger color with an icon, linked with `aria-describedby`       |
-| Field → field         | `gap-6`                                                                                       |
-| Last field → actions  | extra `pt-2`                                                                                  |
+| Part                  | Rule                                                                                                                                                                          |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Label                 | above the input, `text-sm font-medium`; only optional fields carry "(optional)" in muted text                                                                                 |
+| Label → input         | `gap-1.5`                                                                                                                                                                     |
+| Input → hint or error | `gap-1.5`; error is `text-sm` danger color with an icon, linked with `aria-describedby`. The line is always reserved (`min-h-5`), so an error never shifts the controls below |
+| Field → field         | `gap-6`                                                                                                                                                                       |
+| Last field → actions  | extra `pt-2`                                                                                                                                                                  |
 
 ### Controls
 
@@ -102,14 +102,14 @@ Every control has default, hover, `focus-visible`, invalid (`aria-invalid` + dan
 
 ## Feedback copy
 
-| Situation                 | Where                       | Copy                                                           |
-| ------------------------- | --------------------------- | -------------------------------------------------------------- |
-| Created / saved / deleted | success toast, ~4 s         | "Task created" · "Changes saved" · "Task deleted"              |
-| Delete failed             | error toast, ~8 s, closable | server message, else "Couldn't delete the task. Try again."    |
-| Already deleted           | toast + refresh             | "This task was already deleted."                               |
-| Rate limited              | toast                       | server message                                                 |
-| Network failure           | toast or inline             | "Can't reach the server. Check your connection and try again." |
-| Unknown                   | toast or inline             | "Something went wrong. Try again."                             |
+| Situation                 | Where                                               | Copy                                                           |
+| ------------------------- | --------------------------------------------------- | -------------------------------------------------------------- |
+| Created / saved / deleted | success toast, ~4 s                                 | "Task created" · "Changes saved" · "Task deleted"              |
+| Delete failed             | inline `Alert` in the open dialog (retry or cancel) | server message, else "Couldn't delete the task. Try again."    |
+| Already deleted           | toast + refresh                                     | "This task was already deleted."                               |
+| Rate limited              | inline `Alert` in the open dialog or form           | server message                                                 |
+| Network failure           | toast or inline                                     | "Can't reach the server. Check your connection and try again." |
+| Unknown                   | toast or inline                                     | "Something went wrong. Try again."                             |
 
 - Toasts report results of actions; inline messages are for things the user must fix. Never both for the same error.
 - Toasts: bottom-center on mobile, bottom-right from `sm`; announced through `aria-live`.
@@ -117,13 +117,13 @@ Every control has default, hover, `focus-visible`, invalid (`aria-invalid` + dan
 
 ## State matrix
 
-| View             | Loading                                                                   | Empty       | Error                      | Success                     |
-| ---------------- | ------------------------------------------------------------------------- | ----------- | -------------------------- | --------------------------- |
-| List, first page | data is in the SSR HTML; `loading.tsx` skeleton only on client navigation | empty state | `error.tsx` + retry        | cards                       |
-| List, next pages | 2 skeleton cards, `aria-busy`                                             | —           | inline retry               | cards appended; end message |
-| Delete           | spinner in the dialog button                                              | —           | dialog message or toast    | toast, card removed         |
-| Edit page        | SSR                                                                       | —           | `notFound()`               | filled form                 |
-| Submit           | button spinner, fields read-only                                          | —           | field errors or form alert | navigate + toast            |
+| View             | Loading                                                                                                                      | Empty       | Error                      | Success                     |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------- | --------------------------- |
+| List, first page | none: the server awaits the data, so the SSR HTML already has the cards. No `loading.tsx` (it would stream a skeleton first) | empty state | `error.tsx` + retry        | cards                       |
+| List, next pages | 2 skeleton cards, `aria-busy`                                                                                                | —           | inline retry               | cards appended; end message |
+| Delete           | spinner in the dialog button                                                                                                 | —           | dialog message or toast    | toast, card removed         |
+| Edit page        | SSR                                                                                                                          | —           | `notFound()`               | filled form                 |
+| Submit           | button spinner, fields read-only                                                                                             | —           | field errors or form alert | navigate + toast            |
 
 Skeletons have the real card's size, so nothing jumps when data arrives.
 
@@ -171,6 +171,22 @@ Use semantic tokens from `@theme` in `globals.css` only; never hex values or raw
 
 Contrast rules (measured): white on blue 6.3:1, blue on mint 5.2:1, white on pink only 3.5:1 (use `accent-strong`), pink on blue 1.8:1 (**never**). The "New task" CTA sits on mint, never on the blue bar. Focus ring: 2 px `accent-strong`, 2 px offset; white on the blue top bar. Delete is red, never pink.
 
+#### Token classes available in code (`src/app/globals.css`)
+
+The default Tailwind palette is removed (`--color-*: initial`): only these colors exist. A raw class like `bg-red-500` generates no CSS.
+
+| Group    | Classes (`bg-`, `text-`, `border-`, `outline-`, `ring-` prefixes)                                                                |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Surfaces | `surface`, `surface-raised`, `surface-hover` (hover on mint or white)                                                            |
+| Text     | `foreground`, `muted`                                                                                                            |
+| Lines    | `border` (decorative, also the default border color), `input` (control boundaries, 3.6:1)                                        |
+| Primary  | `primary`, `primary-hover`, `primary-foreground`                                                                                 |
+| Accent   | `accent` (indicators only), `accent-strong` (text, white-text backgrounds, focus), `accent-hover`, `accent-foreground`           |
+| Feedback | `danger`, `danger-strong` (text on `danger-soft`, hover), `danger-soft`, `danger-foreground`, `warning` (counter near the limit) |
+| Status   | `status-pending`, `status-in-progress`, `status-completed` (text and dot) with `-soft` backgrounds                               |
+
+`Button` variants map to them: `primary` → `bg-primary`; `accent` → `bg-accent-strong` (white text needs 5.2:1); `secondary` → white with `border-input`; `ghost` → `hover:bg-surface-hover`; `danger` → `bg-danger`. Focus uses `outline` (visible in forced-colors mode), not `ring`.
+
 ## Components
 
 | Layer      | Components                                                                                                                                                                                                                                                                                                  |
@@ -203,16 +219,20 @@ Mobile first; check 360, 768 and 1280 px.
 
 ## Dates and SSR
 
-The server renders in the container's time zone and locale. Render `<time dateTime={iso}>` with a stable value on the server, and compute the relative label ("2 min ago", `Intl.RelativeTimeFormat`) on the client after mount, to avoid hydration mismatches. No date library.
+Dates are absolute, never relative: US format with month, day, year and hour:minute ("Dec 4, 2026, 3:45 PM", `Intl.DateTimeFormat("en-US")`). The server renders in the container's time zone. `LocalDateTime` (`src/components/ui/local-date-time.tsx`) renders `<time dateTime={iso}>` with the UTC time in the server HTML ("Dec 4, 2026, 6:45 PM UTC"), then the browser's local time right after hydration, without a mismatch. Formatting lives in `src/lib/format-date.ts`. No date library.
 
-## Motion (last phase)
+## Motion
 
-CSS transitions and keyframes only. Every animation is disabled under `prefers-reduced-motion: reduce`. No motion on frequent interactions beyond the button press.
+CSS transitions and keyframes only. Every animation sits behind the `motion-safe:` variant, so `prefers-reduced-motion: reduce` turns it off. No motion on frequent interactions beyond the button press. Keyframes are tokens in `src/app/globals.css` (`animate-card-in`, `animate-dialog-in`, `animate-fade-in`).
 
-| Moment       | Motion                               | Duration             |
-| ------------ | ------------------------------------ | -------------------- |
-| Card enters  | fade + 4–8 px rise                   | 150–200 ms, ease-out |
-| Card leaves  | fade + height collapse               | 150–200 ms, ease-in  |
-| Dialog       | fade + scale 0.98 → 1, backdrop fade | 150 ms               |
-| Button press | scale 0.98                           | 100 ms               |
-| Skeleton     | gentle pulse                         | —                    |
+| Moment       | Motion                                                   | Duration        | Where                                    |
+| ------------ | -------------------------------------------------------- | --------------- | ---------------------------------------- |
+| Card enters  | fade + 6 px rise, only for cards mounted after hydration | 180 ms ease-out | `TaskCard` (`useHydrated`)               |
+| Dialog       | fade + scale 0.98 → 1, backdrop fade; closing is instant | 150 ms ease-out | `ConfirmDialog` (`open:`, `backdrop:`)   |
+| Button press | scale 0.98 (`Button`, `ButtonLink`); 0.95 on 44 px icons | 100 ms          | `buttonClasses()`, `iconButtonClasses()` |
+| Skeleton     | gentle pulse                                             | —               | `Skeleton`                               |
+| Spinner      | rotation                                                 | —               | `Spinner`                                |
+
+- The first page comes in the server HTML and does not animate: content is never held back for decoration. Cards from the next pages and from client navigations (back from a form) fade in.
+- A deleted card disappears without an exit animation. A CSS exit needs the card to stay in the DOM until the animation ends, which would delay the list refresh in `useDeleteTask`.
+- sonner toasts animate on their own and respect `prefers-reduced-motion`.
