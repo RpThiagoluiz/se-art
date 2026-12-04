@@ -61,3 +61,5 @@ fileMatchPattern:
 - No `dangerouslySetInnerHTML`.
 - No secrets in client code or `NEXT_PUBLIC_*` variables.
 - Client code imports from `@/server/**` only as `import type`.
+- A nonce-based CSP is active (`src/middleware.ts`). No inline `<script>`; no scripts, fonts, images or API calls from other origins. Fonts come from `next/font` (self-hosted). If a third-party origin is ever needed, change `src/server/security/content-security-policy.ts` and its tests in the same change.
+- Every page renders per request (`dynamic = "force-dynamic"` in the root layout), because a prerendered page would carry no nonce. Do not add `generateStaticParams` or static exports.

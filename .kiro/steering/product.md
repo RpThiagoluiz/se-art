@@ -24,7 +24,7 @@ Frontend:
 
 Operations:
 
-- `GET /api/health` and Swagger UI at `/api/docs` (enabled by `ENABLE_API_DOCS`).
+- `GET /api/health` for Docker and CI.
 - Docker image that runs the whole app.
 - GitHub Actions pipeline: quality checks, then build and health-check the container.
 

@@ -9,14 +9,14 @@ inclusion: always
 ```
 src/
 ├── app/                  # Next.js routes. Thin: compose features, no business logic.
-│   └── api/              # Route handlers: trpc/[trpc], health, docs
-├── middleware.ts         # security headers, CSP nonce
+│   └── api/              # Route handlers: trpc/[trpc], health
+├── middleware.ts         # per-request CSP + nonce (static headers are in next.config.ts)
 ├── config/               # Zod-validated environment
 ├── server/               # Backend. Never imported at runtime by client code.
 │   ├── errors/           # DomainError base class (transport-neutral error kinds)
 │   ├── trpc/             # init, procedures, context, middlewares, test-utils
 │   ├── routers/_app.ts   # appRouter + `type AppRouter`
-│   ├── openapi/          # OpenAPI document for /api/docs
+│   ├── security/         # CSP builder (pure, used by the middleware)
 │   └── modules/<name>/   # entity, errors, repository (interface + impl), service, module wiring, router, tests
 ├── shared/               # Code used by both client and server (Zod schemas, constants)
 ├── trpc/                 # tRPC bindings for React: query-client, client.tsx, server.tsx

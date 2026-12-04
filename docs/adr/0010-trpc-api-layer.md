@@ -43,5 +43,5 @@ Client: the official TanStack React Query integration, consumed only through fea
 
 - The contract is the `AppRouter` type. Clients import it with `import type`, so no server code reaches the browser.
 - tRPC is not REST: queries are `GET /api/trpc/<path>?input=...`, mutations `POST`, payloads are superjson-encoded. A mutation sent as `GET` gets `405`.
-- Non-TypeScript clients would need an OpenAPI layer. Swagger documents only operational endpoints (`/api/health`).
+- Only TypeScript clients in this repository get the types. Other clients would need a separate, language-neutral contract.
 - Router tests use `createCaller` (fast, no HTTP). The route handler has its own tests with real `Request` objects for status codes and the wire format.

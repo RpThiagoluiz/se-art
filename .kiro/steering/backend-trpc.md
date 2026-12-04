@@ -72,16 +72,22 @@ The root router is `src/server/routers/_app.ts` (`appRouter`, `type AppRouter`).
 - With `SEED_TASKS=true` (default `false`) the store starts with 30 sample tasks (`task.seed.ts`).
 - Environment variables are declared and validated in `src/config/env.ts` and documented in `docs/technical/environment-variables.md` and `.env.example`. Add new ones in all three places.
 
+## Operational endpoints
+
+- `GET /api/health` (`src/app/api/health/route.ts`, `src/server/modules/health/`) is always on and never cached. Liveness only. Docker and CI depend on it, so its path and 200 response are a contract.
+
 ## Security
 
 - Validate every input at the boundary, even for "internal" calls.
-- Rate-limit mutations through a tRPC middleware.
+- Rate-limit mutations through `mutationProcedure`.
 - Never log task content or request bodies; log error codes and ids.
-- Environment variables are read through `src/config/env.ts` only.
-- Swagger UI is served only when `ENABLE_API_DOCS=true`, with locally hosted assets.
+- Environment variables are read through `src/config/env.ts` only. New flags default to `false` when they expose data or internals.
+- The CSP is built in `src/server/security/content-security-policy.ts` and applied by `src/middleware.ts`; static headers live in `next.config.ts`. Route handlers return JSON, never HTML; if HTML is ever needed, every `<script>` must carry the `x-nonce` request header.
+- The full list of measures is in `docs/technical/security.md`. Update it when a measure changes.
 
 ## Testing
 
 - Schemas: rules and messages.
 - Service: a fresh `InMemoryTaskRepository` and a ticking clock per test; inputs go through the shared schema first, as they do behind the router.
-- Router: tests through `createCaller` with a test context; assert error codes, not just "throws".
+- Router: tests through `createTestCaller()`; assert error codes, not just "throws".
+- Route handlers: call the exported `GET`/`POST` with real `Request` objects. Env-dependent routes: `vi.stubEnv` before a dynamic import.

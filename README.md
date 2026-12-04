@@ -18,6 +18,11 @@ npm run dev
 
 Open http://localhost:3000.
 
+| URL           | What                                                            |
+| ------------- | --------------------------------------------------------------- |
+| `/api/health` | Health check                                                    |
+| `/api/trpc`   | tRPC API for tasks ([contract](./docs/architecture/backend.md)) |
+
 ## Environment variables
 
 | Variable     | Default | Effect                                                  |
