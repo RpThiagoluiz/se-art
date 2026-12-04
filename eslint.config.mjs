@@ -45,8 +45,84 @@ const eslintConfig = [
     },
   },
 
+  // Layer boundaries (.kiro/steering/structure.md, "Import rules"). Each file matches at
+  // most one of these blocks, because a later block would replace the rule, not merge.
+  // `allowTypeImports` lets client code import `type AppRouter` and friends: types are
+  // erased at build time, so no server code reaches the browser.
+  restrictImports(
+    ["src/components/**/*.{ts,tsx}"],
+    [
+      forbid(
+        ["@/features/*", "@/trpc/*", "@/server/*", "@tanstack/*"],
+        "UI components are presentational: data comes in through props.",
+      ),
+    ],
+  ),
+  restrictImports(
+    ["src/features/*/components/**/*.{ts,tsx}"],
+    [
+      forbid(
+        ["@/trpc/*", "@tanstack/*"],
+        "Components never talk to tRPC: call a hook from ../hooks instead.",
+      ),
+      forbid(["@/server/*"], "Client code may import server types only.", {
+        allowTypeImports: true,
+      }),
+    ],
+  ),
+  restrictImports(
+    ["src/features/*/hooks/**/*.{ts,tsx}"],
+    [
+      forbid(["@/trpc/server"], "Hooks run in the browser: use @/trpc/client."),
+      forbid(["@/server/*"], "Client code may import server types only.", {
+        allowTypeImports: true,
+      }),
+    ],
+  ),
+  restrictImports(
+    [
+      "src/app/**/*.{ts,tsx}",
+      "src/lib/**/*.{ts,tsx}",
+      "src/trpc/client.tsx",
+      "src/trpc/query-client.ts",
+    ],
+    [
+      forbid(
+        ["@/server/*"],
+        "Pages reach the backend through @/trpc/server; client code imports server types only.",
+        { allowTypeImports: true },
+      ),
+    ],
+    // Route handlers are server code and call the backend directly.
+    ["src/app/api/**"],
+  ),
+  restrictImports(
+    ["src/server/**/*.{ts,tsx}"],
+    [
+      forbid(
+        ["@/app/*", "@/features/*", "@/components/*", "@/trpc/*", "@/lib/*"],
+        "The backend does not depend on the frontend.",
+      ),
+    ],
+  ),
+
   // Must stay last: turns off stylistic rules that conflict with Prettier.
   eslintConfigPrettier,
 ];
+
+/** One `no-restricted-imports` block for a set of files. */
+function restrictImports(files, patterns, ignores = []) {
+  return {
+    files,
+    ignores,
+    rules: {
+      "@typescript-eslint/no-restricted-imports": ["error", { patterns }],
+    },
+  };
+}
+
+function forbid(group, message, options = {}) {
+  return { group, message, ...options };
+}
 
 export default eslintConfig;
