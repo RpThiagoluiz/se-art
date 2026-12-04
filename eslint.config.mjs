@@ -8,6 +8,7 @@ import pluginSecurity from "eslint-plugin-security";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
+// Lint and security plugins: docs/adr/0003-formatting-and-lint-security.md
 const compat = new FlatCompat({
   baseDirectory: __dirname,
 });

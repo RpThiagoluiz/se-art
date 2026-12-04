@@ -1,6 +1,6 @@
 import type { TaskStatus } from "@/shared/schemas/task.schema";
 
-// Field names are in English; see docs/adr/0006 for the mapping to the statement
+// Field names are in English; docs/adr/0006-english-names-for-the-task-model.md maps them to the statement
 // (titulo → title, descricao → description, dataCriacao → createdAt).
 export interface Task {
   id: string;

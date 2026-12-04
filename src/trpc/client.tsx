@@ -8,6 +8,7 @@ import superjson from "superjson";
 import type { AppRouter } from "@/server/routers/_app";
 import { makeQueryClient } from "./query-client";
 
+// Browser bindings: docs/adr/0017-trpc-client-with-tanstack-query.md
 export const { TRPCProvider, useTRPC } = createTRPCContext({
   router: routerType<AppRouter>(),
 });

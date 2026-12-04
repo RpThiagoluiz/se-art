@@ -1,5 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { DeleteTaskOutcome } from "../hooks/use-delete-task";
 import type { Task } from "../types";
 import { TaskList } from "./task-list";
 
@@ -8,11 +10,14 @@ type TaskListState = ReturnType<
 >;
 
 const useTaskListMock = vi.hoisted(() => vi.fn<() => TaskListState>());
+const deleteTaskMock = vi.hoisted(() =>
+  vi.fn<(id: string) => Promise<DeleteTaskOutcome>>(),
+);
 
 vi.mock("../hooks/use-task-list", () => ({ useTaskList: useTaskListMock }));
 vi.mock("../hooks/use-delete-task", () => ({
   useDeleteTask: () => ({
-    deleteTask: vi.fn(),
+    deleteTask: deleteTaskMock,
     isPending: false,
     errorMessage: null,
     reset: vi.fn(),
@@ -30,7 +35,7 @@ function makeTask(overrides: Partial<Task> = {}): Task {
   };
 }
 
-function renderWithTasks(tasks: Task[], state: Partial<TaskListState> = {}) {
+function showTasks(tasks: Task[], state: Partial<TaskListState> = {}) {
   useTaskListMock.mockReturnValue({
     tasks,
     loadedPages: 1,
@@ -40,11 +45,25 @@ function renderWithTasks(tasks: Task[], state: Partial<TaskListState> = {}) {
     loadMore: vi.fn(),
     ...state,
   });
-  render(<TaskList />);
+}
+
+function renderWithTasks(tasks: Task[], state: Partial<TaskListState> = {}) {
+  showTasks(tasks, state);
+  return render(<TaskList />);
+}
+
+async function confirmDelete(title: string) {
+  await userEvent.click(
+    screen.getByRole("button", { name: `Delete "${title}"` }),
+  );
+  const dialog = screen.getByRole("dialog", { name: `Delete "${title}"?` });
+  await userEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
+  return dialog;
 }
 
 beforeEach(() => {
   useTaskListMock.mockReset();
+  deleteTaskMock.mockReset();
 });
 
 describe("TaskList", () => {
@@ -120,6 +139,68 @@ describe("TaskList", () => {
     renderWithTasks([makeTask()], { hasMore: false, loadedPages: 3 });
 
     expect(screen.getByText("You're all caught up")).toBeVisible();
+  });
+
+  describe("focus after a delete", () => {
+    const first = makeTask({ title: "First" });
+    const second = makeTask({ title: "Second" });
+    const third = makeTask({ title: "Third" });
+
+    it("moves to the next card once the deleted one is gone", async () => {
+      deleteTaskMock.mockResolvedValue("deleted");
+      const { rerender } = renderWithTasks([first, second, third]);
+
+      await confirmDelete("Second");
+      showTasks([first, third]);
+      rerender(<TaskList />);
+
+      expect(screen.getByRole("link", { name: "Third" })).toHaveFocus();
+    });
+
+    it("moves to the previous card when the last one was deleted", async () => {
+      deleteTaskMock.mockResolvedValue("deleted");
+      const { rerender } = renderWithTasks([first, second, third]);
+
+      await confirmDelete("Third");
+      showTasks([first, second]);
+      rerender(<TaskList />);
+
+      expect(screen.getByRole("link", { name: "Second" })).toHaveFocus();
+    });
+
+    it("works when the list refreshed before the delete finished", async () => {
+      const { rerender } = renderWithTasks([first, second, third]);
+      deleteTaskMock.mockImplementation(async () => {
+        showTasks([first, third]);
+        rerender(<TaskList />);
+        return "already-deleted";
+      });
+
+      await confirmDelete("Second");
+
+      expect(screen.getByRole("link", { name: "Third" })).toHaveFocus();
+    });
+
+    it("moves to the empty state's New task link when no task is left", async () => {
+      deleteTaskMock.mockResolvedValue("deleted");
+      const { rerender } = renderWithTasks([first]);
+
+      await confirmDelete("First");
+      showTasks([]);
+      rerender(<TaskList />);
+
+      expect(screen.getByRole("link", { name: "New task" })).toHaveFocus();
+    });
+
+    it("leaves focus alone when the delete failed", async () => {
+      deleteTaskMock.mockResolvedValue("failed");
+      renderWithTasks([first, second]);
+
+      const dialog = await confirmDelete("First");
+
+      expect(screen.getByRole("link", { name: "Second" })).not.toHaveFocus();
+      expect(dialog).toHaveAttribute("open");
+    });
   });
 
   it("shows when each task was created in machine-readable form", () => {

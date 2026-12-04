@@ -6,8 +6,9 @@ import type { TRPCContext } from "./context";
 
 const isProduction = process.env.NODE_ENV === "production";
 
+// tRPC as the API layer: docs/adr/0010-trpc-api-layer.md
 const t = initTRPC.context<TRPCContext>().create({
-  // Keeps Date (createdAt) as Date across the wire. The client link must use it too.
+  // Keeps Date as Date; the client link uses it too: docs/adr/0011-superjson.md
   transformer: superjson,
   // Stack traces are only included outside production.
   isDev: !isProduction,

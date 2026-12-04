@@ -8,6 +8,7 @@ import {
   TASK_TITLE_MAX_LENGTH,
 } from "../task-constants";
 
+// Validation source: docs/adr/0007-zod-as-the-single-validation-source.md
 // Single source of truth for task input rules. The tRPC router validates with these
 // schemas and the form reuses them, so client and server can never disagree.
 

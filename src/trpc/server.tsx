@@ -9,6 +9,7 @@ import { appRouter } from "@/server/routers/_app";
 import { createTRPCContext } from "@/server/trpc/context";
 import { makeQueryClient } from "./query-client";
 
+// Server Component bindings: docs/adr/0017-trpc-client-with-tanstack-query.md
 export const getQueryClient = cache(makeQueryClient);
 
 const createContext = cache(async () =>

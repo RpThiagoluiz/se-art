@@ -7,9 +7,10 @@ import type { Task } from "../types";
 
 export interface DeleteTaskButtonProps {
   task: Pick<Task, "id" | "title">;
+  onDeleted?: () => void;
 }
 
-export function DeleteTaskButton({ task }: DeleteTaskButtonProps) {
+export function DeleteTaskButton({ task, onDeleted }: DeleteTaskButtonProps) {
   const [open, setOpen] = useState(false);
   const { deleteTask, isPending, errorMessage, reset } = useDeleteTask();
 
@@ -20,7 +21,9 @@ export function DeleteTaskButton({ task }: DeleteTaskButtonProps) {
 
   async function confirmDelete() {
     const outcome = await deleteTask(task.id);
-    if (outcome !== "failed") setOpen(false);
+    if (outcome === "failed") return;
+    setOpen(false);
+    onDeleted?.();
   }
 
   return (

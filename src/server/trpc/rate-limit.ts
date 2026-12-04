@@ -14,6 +14,7 @@ interface FixedWindowOptions {
 // Past this many tracked clients, expired windows are swept so memory stays bounded.
 const SWEEP_THRESHOLD = 10_000;
 
+// Rate limit for mutations: docs/adr/0012-rate-limit-mutations.md
 /**
  * Fixed-window counter per key, kept in process memory. Best-effort abuse protection
  * for a single-process app: it resets on restart and is not shared between instances.

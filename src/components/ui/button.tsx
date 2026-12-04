@@ -3,6 +3,7 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 import { Spinner } from "./spinner";
 
+// Primitives and tokens: docs/adr/0018-design-tokens-and-ui-primitives.md; guide: docs/frontend/components.md
 const variantClasses = {
   primary: "bg-primary text-primary-foreground hover:bg-primary-hover",
   accent: "bg-accent-strong text-accent-foreground hover:bg-accent-hover",

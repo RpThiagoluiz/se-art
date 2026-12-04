@@ -97,19 +97,19 @@ export function Button({
 
 ### Task feature (`src/features/tasks/components/`)
 
-| Component          | Does                                                                                                      | Hook                       |
-| ------------------ | --------------------------------------------------------------------------------------------------------- | -------------------------- |
-| `TaskList`         | cards of every loaded page, empty state, skeletons and `LoadMore`                                         | `useTaskList`              |
-| `TaskCard`         | title (links to edit), status, description, date, edit and delete actions; fades in when added after load | —                          |
-| `TaskStatusPill`   | maps a `TaskStatus` to a `StatusPill` tone and label                                                      | —                          |
-| `DeleteTaskButton` | trash button + `ConfirmDialog`; closes or keeps the dialog open by the hook's outcome                     | `useDeleteTask`            |
-| `LoadMore`         | `IntersectionObserver` sentinel, "Load more" / "Try again" buttons, end message                           | —                          |
-| `TaskListSkeleton` | skeleton cards with the real card's size                                                                  | —                          |
-| `NewTaskLink`      | the pink "New task" call to action                                                                        | —                          |
-| `TasksPageHeader`  | the list's `PageHeader` with `NewTaskLink`                                                                | —                          |
-| `TaskForm`         | the shared create/edit form                                                                               | — (gets `onSubmit`)        |
-| `CreateTaskForm`   | `TaskForm` + `useCreateTask`                                                                              | `useCreateTask`            |
-| `EditTaskForm`     | `TaskForm` filled from `useTask(id)` + `useUpdateTask(id)`                                                | `useTask`, `useUpdateTask` |
+| Component          | Does                                                                                                        | Hook                       |
+| ------------------ | ----------------------------------------------------------------------------------------------------------- | -------------------------- |
+| `TaskList`         | cards of every loaded page, empty state, skeletons and `LoadMore`; moves focus to a neighbor after a delete | `useTaskList`              |
+| `TaskCard`         | title (links to edit), status, description, date, edit and delete actions; fades in when added after load   | —                          |
+| `TaskStatusPill`   | maps a `TaskStatus` to a `StatusPill` tone and label                                                        | —                          |
+| `DeleteTaskButton` | trash button + `ConfirmDialog`; closes or keeps the dialog open by the hook's outcome                       | `useDeleteTask`            |
+| `LoadMore`         | `IntersectionObserver` sentinel, "Load more" / "Try again" buttons, end message                             | —                          |
+| `TaskListSkeleton` | skeleton cards with the real card's size                                                                    | —                          |
+| `NewTaskLink`      | the pink "New task" call to action                                                                          | —                          |
+| `TasksPageHeader`  | the list's `PageHeader` with `NewTaskLink`                                                                  | —                          |
+| `TaskForm`         | the shared create/edit form                                                                                 | — (gets `onSubmit`)        |
+| `CreateTaskForm`   | `TaskForm` + `useCreateTask`                                                                                | `useCreateTask`            |
+| `EditTaskForm`     | `TaskForm` filled from `useTask(id)` + `useUpdateTask(id)`                                                  | `useTask`, `useUpdateTask` |
 
 ## Feature components and hooks
 

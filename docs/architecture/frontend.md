@@ -81,7 +81,7 @@ TaskList
 - The first page comes from SSR; only the next pages are fetched in the browser, each with the `nextCursor` of the previous one ([ADR-0009](../adr/0009-cursor-pagination.md)).
 - Loading starts 400 px before the end of the list, so scrolling rarely waits.
 - The observer is recreated after each page. If the end is still in view (a tall screen), the next page loads at once, until the screen is full or nothing is left.
-- `loadMore()` does nothing while a page is loading or when there is no next page, so a fast scroll cannot request the same page twice.
+- `loadMore()` does nothing while the list query is fetching (a next page **or** a refresh) or when there is no next page. A fast scroll cannot request the same page twice, and a scroll during the refresh after a delete cannot start a next page from a cursor that the refresh is about to replace. That race brought a deleted card back in about one of five runs in Edge: TanStack Query cancels the refresh when `fetchNextPage` starts, so the stale pages stayed.
 - After a failure, loading stops: "Couldn't load more tasks." and **Try again**, instead of retrying in a loop.
 - A visible **Load more** button does the same as scrolling, for keyboard and screen reader users.
 - "You're all caught up" appears at the end once more than one page was loaded; a list that fits in one page needs no end marker.
@@ -107,7 +107,8 @@ TaskCard
 
 - The mutation stays pending until the list refetch finishes (the invalidation runs inside `onSuccess`), so the button spinner covers the whole action.
 - The dialog opens with focus on **Cancel**, the safe choice. Escape and a click on the backdrop close it, and the browser returns focus to the trash button. While the request is in flight, both are blocked.
-- After a successful delete the card unmounts, so focus falls back to the page; the toast is announced through its `aria-live` region.
+- After a delete (`deleted` or `already-deleted`), focus moves to the title link of the next card, or of the previous card when the last one was deleted, or to the empty state's **New task** link when no task is left. Without this, the trash button disappears with its card and focus falls back to the page, so a keyboard or screen reader user loses their place. The toast is announced through its `aria-live` region.
+- `TaskList` owns this: `DeleteTaskButton` reports the delete through `onDeleted`, and `TaskList` picks the neighbor from the list it showed, keeps it in a ref and focuses it once the deleted card has left the DOM. The list refresh and the end of `deleteTask` can arrive in either order, so it tries at both moments. Cards register their title links through a callback ref with a cleanup, so "still mounted" is a `Map` lookup. Verified in Edge with the keyboard only (trash → Enter → Tab → Enter), five runs: focus lands on the next card's title, or the previous one after deleting the last card, with a visible focus ring.
 
 Verified in a production build with headless Edge at 1280 and 360 px: open, Escape, backdrop click, delete and "already deleted" all behave as above, with only `task.delete` and `task.list` requests and no console errors.
 

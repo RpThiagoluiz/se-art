@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { buildContentSecurityPolicy } from "@/server/security/content-security-policy";
 
+// CSP and security headers: docs/adr/0014-security-headers-and-csp.md
 // A fresh nonce per request. Next.js reads the CSP from the request headers and adds
 // the nonce to its own scripts. `x-nonce` exposes it to Server Components
 // (`(await headers()).get("x-nonce")`) in case a script ever needs it explicitly.

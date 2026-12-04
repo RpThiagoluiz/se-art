@@ -4,6 +4,7 @@ import {
 } from "@tanstack/react-query";
 import superjson from "superjson";
 
+// Shared by server and browser: docs/adr/0017-trpc-client-with-tanstack-query.md
 export function makeQueryClient(): QueryClient {
   return new QueryClient({
     defaultOptions: {

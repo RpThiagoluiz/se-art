@@ -4,6 +4,7 @@ import { defineConfig } from "vitest/config";
 const fromRoot = (path: string) =>
   fileURLToPath(new URL(path, import.meta.url));
 
+// Test setup: docs/adr/0005-vitest.md, docs/adr/0020-component-tests.md
 export default defineConfig({
   // tsconfig keeps `jsx: "preserve"` because Next.js compiles JSX itself. Vitest has no
   // Next.js compiler, so it transforms JSX with React's automatic runtime here.

@@ -22,6 +22,7 @@ import {
 } from "../task-form-values";
 import { TASK_STATUS_LABELS } from "../task-status";
 
+// react-hook-form + Zod resolver: docs/adr/0021-react-hook-form.md; step by step: docs/frontend/forms.md
 const STATUS_OPTIONS = TASK_STATUSES.map((value) => ({
   value,
   label: TASK_STATUS_LABELS[value],

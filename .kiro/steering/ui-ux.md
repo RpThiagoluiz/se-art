@@ -61,7 +61,7 @@ Unknown routes and missing tasks are **404**, never 403: there is no authenticat
   - Row 2: description (`text-sm` muted, `line-clamp-2`), omitted when `null`.
   - Row 3: creation date and time (`text-xs` muted, `<time dateTime>`, US format "Dec 4, 2026, 3:45 PM") and actions on the right.
 - **Actions always visible** (touch has no hover): Edit (link, pencil) and Delete (button, trash), both icon buttons with `aria-label` and a 44×44 px hit area. The title also links to the edit page.
-- **Delete**: trash → `ConfirmDialog` ("Delete "{title}"? This can't be undone.", Cancel / Delete). Delete shows a spinner while pending. Success: close, toast "Task deleted", remove the card. Failure: keep the dialog open with the message; `NOT_FOUND` closes it, toasts "This task was already deleted." and refreshes the list.
+- **Delete**: trash → `ConfirmDialog` ("Delete "{title}"? This can't be undone.", Cancel / Delete). Delete shows a spinner while pending. Success: close, toast "Task deleted", remove the card, move focus to the next card's title (the previous one if it was the last, the empty state's "New task" link if none is left). Failure: keep the dialog open with the message; `NOT_FOUND` closes it, toasts "This task was already deleted." and refreshes the list.
 - **Infinite scroll**: an `IntersectionObserver` sentinel loads the next page 400 px before the end; 2 skeleton cards while loading; "You're all caught up" at the end, only once more than one page was loaded; inline "Couldn't load more tasks." + "Try again" on failure, with no automatic retry. A visible "Load more" button stays as the keyboard and screen-reader fallback.
 - **Empty state**: icon, "No tasks yet", "Create your first task to get started.", button "New task".
 
