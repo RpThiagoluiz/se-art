@@ -20,3 +20,17 @@ HTMLDialogElement.prototype.close ??= function close(this: HTMLDialogElement) {
   this.removeAttribute("open");
   this.dispatchEvent(new Event("close"));
 };
+
+// jsdom has no IntersectionObserver either. This one never reports an intersection;
+// tests that need to trigger it replace it with `vi.stubGlobal`.
+globalThis.IntersectionObserver ??= class {
+  readonly root = null;
+  readonly rootMargin = "0px";
+  readonly thresholds = [0];
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+  takeRecords() {
+    return [];
+  }
+} as unknown as typeof IntersectionObserver;

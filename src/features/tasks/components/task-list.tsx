@@ -3,11 +3,20 @@
 import { ClipboardList } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useTaskList } from "../hooks/use-task-list";
+import { LoadMore } from "./load-more";
 import { NewTaskLink } from "./new-task-link";
 import { TaskCard } from "./task-card";
+import { TaskListSkeleton } from "./task-list-skeleton";
 
 export function TaskList() {
-  const { tasks } = useTaskList();
+  const {
+    tasks,
+    loadedPages,
+    hasMore,
+    isLoadingMore,
+    loadMoreFailed,
+    loadMore,
+  } = useTaskList();
 
   if (tasks.length === 0) {
     return (
@@ -21,12 +30,26 @@ export function TaskList() {
   }
 
   return (
-    <ul role="list" className="flex flex-col gap-3">
-      {tasks.map((task) => (
-        <li key={task.id}>
-          <TaskCard task={task} />
-        </li>
-      ))}
-    </ul>
+    <div className="flex flex-col gap-3">
+      <ul
+        role="list"
+        aria-busy={isLoadingMore || undefined}
+        className="flex flex-col gap-3"
+      >
+        {tasks.map((task) => (
+          <li key={task.id}>
+            <TaskCard task={task} />
+          </li>
+        ))}
+      </ul>
+      {isLoadingMore && <TaskListSkeleton count={2} />}
+      <LoadMore
+        hasMore={hasMore}
+        isLoading={isLoadingMore}
+        failed={loadMoreFailed}
+        showEnd={!hasMore && loadedPages > 1}
+        onLoadMore={loadMore}
+      />
+    </div>
   );
 }

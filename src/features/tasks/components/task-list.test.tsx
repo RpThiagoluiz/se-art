@@ -3,7 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Task } from "../types";
 import { TaskList } from "./task-list";
 
-const useTaskListMock = vi.hoisted(() => vi.fn<() => { tasks: Task[] }>());
+type TaskListState = ReturnType<
+  typeof import("../hooks/use-task-list").useTaskList
+>;
+
+const useTaskListMock = vi.hoisted(() => vi.fn<() => TaskListState>());
 
 vi.mock("../hooks/use-task-list", () => ({ useTaskList: useTaskListMock }));
 vi.mock("../hooks/use-delete-task", () => ({
@@ -26,8 +30,16 @@ function makeTask(overrides: Partial<Task> = {}): Task {
   };
 }
 
-function renderWithTasks(tasks: Task[]) {
-  useTaskListMock.mockReturnValue({ tasks });
+function renderWithTasks(tasks: Task[], state: Partial<TaskListState> = {}) {
+  useTaskListMock.mockReturnValue({
+    tasks,
+    loadedPages: 1,
+    hasMore: false,
+    isLoadingMore: false,
+    loadMoreFailed: false,
+    loadMore: vi.fn(),
+    ...state,
+  });
   render(<TaskList />);
 }
 
@@ -90,6 +102,24 @@ describe("TaskList", () => {
     expect(
       screen.getByRole("link", { name: 'Edit "Plan sprint"' }),
     ).toHaveAttribute("href", editHref);
+  });
+
+  it("marks the list busy while the next page loads", () => {
+    renderWithTasks([makeTask()], { hasMore: true, isLoadingMore: true });
+
+    expect(screen.getByRole("list")).toHaveAttribute("aria-busy", "true");
+  });
+
+  it("does not show an end message when every task fits on one page", () => {
+    renderWithTasks([makeTask()], { hasMore: false, loadedPages: 1 });
+
+    expect(screen.queryByText("You're all caught up")).not.toBeInTheDocument();
+  });
+
+  it("shows the end message after loading several pages", () => {
+    renderWithTasks([makeTask()], { hasMore: false, loadedPages: 3 });
+
+    expect(screen.getByText("You're all caught up")).toBeVisible();
   });
 
   it("shows when each task was created in machine-readable form", () => {
