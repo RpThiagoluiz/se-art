@@ -17,6 +17,16 @@ HTTP request
 
 Dependencies point inward. The service and the repository know nothing about tRPC, HTTP or Next.js. Decisions: [ADR-0008](../adr/0008-in-memory-repository-behind-an-interface.md), [ADR-0010](../adr/0010-trpc-api-layer.md).
 
+Every request first passes `src/middleware.ts`, which sets a per-request Content-Security-Policy and nonce; `next.config.ts` adds the static security headers ([ADR-0014](../adr/0014-security-headers-and-csp.md), [security overview](../technical/security.md)).
+
+## Operational endpoints
+
+A plain route handler, outside tRPC ([ADR-0013](../adr/0013-health-endpoint.md)):
+
+| Route             | Response                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------ |
+| `GET /api/health` | `200 { status: "ok", version, uptimeSeconds, timestamp }`, `Cache-Control: no-store` |
+
 ## Procedures
 
 All under the `task` router. Input rules come from `src/shared/schemas/task.schema.ts` ([ADR-0007](../adr/0007-zod-as-the-single-validation-source.md)).

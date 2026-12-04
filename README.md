@@ -1,10 +1,20 @@
 # Task Manager
 
+[![CI](https://github.com/RpThiagoluiz/se-art/actions/workflows/ci.yml/badge.svg?branch=development)](https://github.com/RpThiagoluiz/se-art/actions/workflows/ci.yml)
+
 A simple task manager built with Next.js 15 and tRPC. Tasks are kept in server memory.
 
-> Work in progress. This README is completed at the end of the roadmap with architecture, decisions and Docker instructions.
+> Work in progress. This README is completed at the end of the roadmap with architecture and decisions.
 
-## Requirements
+## Run with Docker
+
+```bash
+docker compose up --build --wait
+```
+
+Open http://localhost:3000. For 30 sample tasks: `SEED_TASKS=true docker compose up --build --wait`. Details: [docs/technical/docker.md](./docs/technical/docker.md).
+
+## Requirements for local development
 
 Node.js 24 (see `.nvmrc`).
 
@@ -17,6 +27,11 @@ npm run dev
 ```
 
 Open http://localhost:3000.
+
+| URL           | What                                                            |
+| ------------- | --------------------------------------------------------------- |
+| `/api/health` | Health check                                                    |
+| `/api/trpc`   | tRPC API for tasks ([contract](./docs/architecture/backend.md)) |
 
 ## Environment variables
 
@@ -59,6 +74,8 @@ The statement names the fields in Portuguese. The code and the API use English n
 
 - **pre-commit**: ESLint and Prettier on staged files (lint-staged).
 - **commit-msg**: [Conventional Commits](https://www.conventionalcommits.org/), checked by commitlint. Example: `feat(tasks): add delete mutation`.
+
+CI runs on pushes to `development` and on pull requests to `development` and `main`: lint, typecheck, tests, audit, build, then the Docker image is started and health-checked ([docs/technical/ci.md](./docs/technical/ci.md)).
 
 ## Documentation
 

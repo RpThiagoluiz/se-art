@@ -1,5 +1,5 @@
 import superjson from "superjson";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MUTATIONS_PER_MINUTE } from "@/server/trpc/context";
 
 // Exercises the real HTTP handler with real Requests: wire format, superjson,
@@ -9,6 +9,14 @@ const globalStore = globalThis as {
   __taskRepository?: unknown;
   __mutationRateLimiter?: unknown;
 };
+
+// The handler uses the real store, so its starting content must not depend on the
+// shell running the tests (for example, SEED_TASKS=true exported for Docker).
+beforeEach(() => {
+  vi.stubEnv("SEED_TASKS", "false");
+  // The top-level import above already loaded env.ts; reload so the stub applies.
+  vi.resetModules();
+});
 
 afterEach(() => {
   delete globalStore.__taskRepository;

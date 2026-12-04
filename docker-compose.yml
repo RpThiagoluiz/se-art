@@ -1,0 +1,37 @@
+# Runs the production image locally: `docker compose up --build`.
+# Docs: docs/technical/docker.md
+
+name: se-art
+
+services:
+  app:
+    build:
+      context: .
+    image: se-art:local
+    ports:
+      # Bound to localhost only: the app has no authentication.
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    environment:
+      SEED_TASKS: ${SEED_TASKS:-false}
+    # A tiny init process as PID 1 forwards signals and reaps zombies,
+    # so `docker compose down` stops Node cleanly and fast.
+    init: true
+    # Hardening: immutable filesystem except the cache, no privilege escalation,
+    # no Linux capabilities (the app needs none to serve HTTP on port 3000).
+    read_only: true
+    tmpfs:
+      - /tmp
+      # Owned by the image's `node` user (uid/gid 1000), the only user that writes here.
+      - /app/.next/cache:uid=1000,gid=1000
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # Tasks live in memory, so one replica with bounded resources.
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    restart: unless-stopped
+    # The image defines the HEALTHCHECK; `docker compose up --wait` waits for it.

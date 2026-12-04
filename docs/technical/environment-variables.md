@@ -26,7 +26,8 @@ npm run dev
 The image keeps the default (`false`). Enable the sample data at run time:
 
 ```bash
-docker run -e SEED_TASKS=true ...
+SEED_TASKS=true docker compose up --build --wait            # Compose reads it from the shell or a .env file
+docker run --rm --init -p 127.0.0.1:3000:3000 -e SEED_TASKS=true se-art
 ```
 
-The full Docker command is in the README once the image exists.
+More in [Docker](./docker.md).

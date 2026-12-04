@@ -6,6 +6,7 @@ import { z } from "zod";
 // through `process.env` directly. See docs/technical/environment-variables.md.
 const envSchema = z.object({
   // Accepts true/false, 1/0, yes/no, on/off (case-insensitive). Anything else is an error.
+  // Defaults to false: loading sample data is opt-in.
   SEED_TASKS: z.stringbool().default(false),
 });
 

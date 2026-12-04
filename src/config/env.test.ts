@@ -3,7 +3,7 @@ import { parseEnv } from "./env";
 
 describe("parseEnv", () => {
   it("defaults SEED_TASKS to false", () => {
-    expect(parseEnv({}).SEED_TASKS).toBe(false);
+    expect(parseEnv({})).toEqual({ SEED_TASKS: false });
   });
 
   it.each([

@@ -24,3 +24,7 @@ An ADR records one decision: the context, the options considered, what was chose
 | [0010](./0010-trpc-api-layer.md)                           | tRPC as the API layer                    | Accepted |
 | [0011](./0011-superjson.md)                                | superjson as the tRPC transformer        | Accepted |
 | [0012](./0012-rate-limit-mutations.md)                     | In-memory rate limit for mutations       | Accepted |
+| [0013](./0013-health-endpoint.md)                          | Health endpoint                          | Accepted |
+| [0014](./0014-security-headers-and-csp.md)                 | Security headers and a nonce-based CSP   | Accepted |
+| [0015](./0015-docker-image-and-compose.md)                 | Docker image and Docker Compose          | Accepted |
+| [0016](./0016-ci-pipeline.md)                              | CI pipeline and dependency updates       | Accepted |
