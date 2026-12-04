@@ -59,7 +59,7 @@ Unknown routes and missing tasks are **404**, never 403: there is no authenticat
 - **Card**: `surface-raised`, `rounded-xl`, `border`, `shadow-sm`, `p-4 sm:p-5`, internal `gap-2`.
   - Row 1: title (`text-base font-medium`, `line-clamp-2`) and `TaskStatusPill` (`shrink-0`).
   - Row 2: description (`text-sm` muted, `line-clamp-2`), omitted when `null`.
-  - Row 3: relative time (`text-xs` muted, `<time dateTime>`; full date in `title`) and actions on the right.
+  - Row 3: creation date and time (`text-xs` muted, `<time dateTime>`, US format "Dec 4, 2026, 3:45 PM") and actions on the right.
 - **Actions always visible** (touch has no hover): Edit (link, pencil) and Delete (button, trash), both icon buttons with `aria-label` and a 44×44 px hit area. The title also links to the edit page.
 - **Delete**: trash → `ConfirmDialog` ("Delete "{title}"? This can't be undone.", Cancel / Delete). Delete shows a spinner while pending. Success: close, toast "Task deleted", remove the card. Failure: keep the dialog open with the message; `NOT_FOUND` closes it, toasts "This task was already deleted." and refreshes the list.
 - **Infinite scroll**: an `IntersectionObserver` sentinel loads the next page 400 px before the end; 2 skeleton cards while loading; "You're all caught up" at the end, only once more than one page was loaded; inline "Couldn't load more tasks." + "Try again" on failure, with no automatic retry. A visible "Load more" button stays as the keyboard and screen-reader fallback.
@@ -219,7 +219,7 @@ Mobile first; check 360, 768 and 1280 px.
 
 ## Dates and SSR
 
-The server renders in the container's time zone and locale. `RelativeTime` (`src/components/ui/relative-time.tsx`) renders `<time dateTime={iso}>` with a stable UTC date on the server ("Dec 4, 2026"), then switches to the relative label ("2 minutes ago", `Intl.RelativeTimeFormat`) and a local-time tooltip after mount, refreshing every minute. Formatting lives in `src/lib/format-date.ts`. No date library.
+Dates are absolute, never relative: US format with month, day, year and hour:minute ("Dec 4, 2026, 3:45 PM", `Intl.DateTimeFormat("en-US")`). The server renders in the container's time zone. `LocalDateTime` (`src/components/ui/local-date-time.tsx`) renders `<time dateTime={iso}>` with the UTC time in the server HTML ("Dec 4, 2026, 6:45 PM UTC"), then the browser's local time right after hydration, without a mismatch. Formatting lives in `src/lib/format-date.ts`. No date library.
 
 ## Motion (last phase)
 

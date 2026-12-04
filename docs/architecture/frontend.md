@@ -21,7 +21,7 @@ src/app/tasks/page.tsx            Server Component: fetch, then compose
        └─ TaskList                'use client' feature component
             └─ useTaskList()      feature hook: the only layer that knows tRPC
                  └─ useTRPC()     src/trpc/client.tsx (TanStack Query + httpBatchLink)
-            └─ TaskCard → Card, TaskStatusPill → StatusPill, RelativeTime, IconButtonLink
+            └─ TaskCard → Card, TaskStatusPill → StatusPill, LocalDateTime, IconButtonLink
 ```
 
 | Layer              | Folder                                       | Rule                                                        |
@@ -169,7 +169,7 @@ Verified in a production build with headless Edge: title focused on `/tasks/new`
 
 ## Dates
 
-The server and the browser can be in different time zones. `RelativeTime` renders a stable UTC date on the server ("Dec 4, 2026"), then switches to the relative label ("2 minutes ago") and a local-time tooltip after mount, and refreshes every minute. This avoids hydration mismatches without a date library (`src/lib/format-date.ts`, `Intl`).
+Cards show the creation date and time in the US format: "Dec 4, 2026, 3:45 PM". The server and the browser can be in different time zones, so `LocalDateTime` (`src/components/ui/local-date-time.tsx`) renders the time in UTC on the server ("Dec 4, 2026, 6:45 PM UTC") and switches to the browser's local time right after hydration. `useSyncExternalStore` returns its server snapshot during hydration, so React sees no mismatch; a card rendered later in the browser (next pages, client navigation) shows the local time at once. Formatting lives in `src/lib/format-date.ts` (`Intl.DateTimeFormat("en-US")`); no date library.
 
 ## Bundle
 
