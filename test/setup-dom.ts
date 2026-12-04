@@ -7,3 +7,16 @@ import { afterEach } from "vitest";
 afterEach(() => {
   cleanup();
 });
+
+// jsdom has no modal dialog support. These follow the browser's observable behavior:
+// `showModal()` sets `open`; `close()` removes it and fires `close`.
+HTMLDialogElement.prototype.showModal ??= function showModal(
+  this: HTMLDialogElement,
+) {
+  this.setAttribute("open", "");
+};
+HTMLDialogElement.prototype.close ??= function close(this: HTMLDialogElement) {
+  if (!this.hasAttribute("open")) return;
+  this.removeAttribute("open");
+  this.dispatchEvent(new Event("close"));
+};

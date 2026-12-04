@@ -114,7 +114,8 @@ const eslintConfig = [
 function restrictImports(files, patterns, ignores = []) {
   return {
     files,
-    ignores,
+    // Boundaries protect shipped code; tests may wire real server modules together.
+    ignores: [...ignores, "**/*.test.{ts,tsx}"],
     rules: {
       "@typescript-eslint/no-restricted-imports": ["error", { patterns }],
     },
