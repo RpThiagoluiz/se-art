@@ -1,7 +1,59 @@
 @import "tailwindcss";
 
-/* Design tokens (colors, surfaces, status) are added with the UI foundation. */
+/* Design tokens: docs/adr/0018-design-tokens-and-ui-primitives.md */
+@theme {
+  --color-*: initial;
+
+  --color-surface: #e6ebda;
+  --color-surface-raised: #ffffff;
+  --color-surface-hover: #dce3cc;
+
+  --color-foreground: #1f2937;
+  --color-muted: #4b5563;
+
+  --color-border: #d4dbc6;
+  --color-input: #7c8798;
+
+  --color-primary: #2e5fa8;
+  --color-primary-hover: #244b86;
+  --color-primary-foreground: #ffffff;
+
+  --color-accent: #ff2d87;
+  --color-accent-strong: #d6005f;
+  --color-accent-hover: #b30050;
+  --color-accent-foreground: #ffffff;
+
+  --color-danger: #dc2626;
+  --color-danger-strong: #b91c1c;
+  --color-danger-soft: #fef2f2;
+  --color-danger-foreground: #ffffff;
+  --color-warning: #b45309;
+
+  --color-status-pending: #334155;
+  --color-status-pending-soft: #e2e8f0;
+  --color-status-in-progress: #92400e;
+  --color-status-in-progress-soft: #fef3c7;
+  --color-status-completed: #065f46;
+  --color-status-completed-soft: #d1fae5;
+}
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  body {
+    @apply bg-surface font-sans text-foreground antialiased;
+  }
+
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border);
+  }
 }
