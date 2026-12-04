@@ -32,7 +32,7 @@ export function buttonClasses({
   className,
 }: ButtonStyleOptions = {}) {
   return cn(
-    "inline-flex items-center justify-center gap-2 rounded-lg text-sm font-medium whitespace-nowrap motion-safe:transition-colors",
+    "inline-flex items-center justify-center gap-2 rounded-lg text-sm font-medium whitespace-nowrap motion-safe:transition motion-safe:duration-100 motion-safe:active:scale-98",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong",
     "disabled:pointer-events-none disabled:opacity-60",
     variantClasses[variant],

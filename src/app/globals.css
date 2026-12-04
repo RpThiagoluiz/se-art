@@ -35,6 +35,30 @@
   --color-status-in-progress-soft: #fef3c7;
   --color-status-completed: #065f46;
   --color-status-completed-soft: #d1fae5;
+
+  --animate-card-in: card-in 180ms ease-out;
+  --animate-dialog-in: dialog-in 150ms ease-out;
+  --animate-fade-in: fade-in 150ms ease-out;
+
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+  }
+
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      scale: 0.98;
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
 }
 
 @theme inline {

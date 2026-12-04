@@ -1,7 +1,8 @@
 "use client";
 
-import { useSyncExternalStore, type ComponentProps } from "react";
+import type { ComponentProps } from "react";
 import { formatDateTime, formatUtcDateTime } from "@/lib/format-date";
+import { useHydrated } from "@/lib/use-hydrated";
 
 export interface LocalDateTimeProps extends Omit<
   ComponentProps<"time">,
@@ -10,18 +11,12 @@ export interface LocalDateTimeProps extends Omit<
   date: Date;
 }
 
-const subscribe = () => () => {};
-
 export function LocalDateTime({ date, ...props }: LocalDateTimeProps) {
-  const inBrowser = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
+  const hydrated = useHydrated();
 
   return (
     <time dateTime={date.toISOString()} {...props}>
-      {inBrowser ? formatDateTime(date) : formatUtcDateTime(date)}
+      {hydrated ? formatDateTime(date) : formatUtcDateTime(date)}
     </time>
   );
 }

@@ -72,6 +72,7 @@ export function ConfirmDialog({
       onClick={handleBackdropClick}
       className={cn(
         "m-auto w-full rounded-2xl border bg-surface-raised p-0 text-foreground shadow-xl backdrop:bg-foreground/40 sm:max-w-md",
+        "motion-safe:backdrop:animate-fade-in motion-safe:open:animate-dialog-in",
         className,
       )}
       {...props}

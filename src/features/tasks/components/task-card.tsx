@@ -1,5 +1,8 @@
 import { Pencil } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
+import { cn } from "@/lib/cn";
+import { useHydrated } from "@/lib/use-hydrated";
 import { Card } from "@/components/ui/card";
 import { IconButtonLink } from "@/components/ui/icon-button";
 import { LocalDateTime } from "@/components/ui/local-date-time";
@@ -13,9 +16,17 @@ export interface TaskCardProps {
 
 export function TaskCard({ task }: TaskCardProps) {
   const editHref = `/tasks/${task.id}/edit`;
+  const hydrated = useHydrated();
+  const [animateIn] = useState(hydrated);
 
   return (
-    <Card as="article" className="flex flex-col gap-2">
+    <Card
+      as="article"
+      className={cn(
+        "flex flex-col gap-2",
+        animateIn && "motion-safe:animate-card-in",
+      )}
+    >
       <div className="flex items-start justify-between gap-3">
         <h2 className="line-clamp-2 text-base font-medium break-words text-foreground">
           <Link
