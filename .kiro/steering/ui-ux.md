@@ -102,14 +102,14 @@ Every control has default, hover, `focus-visible`, invalid (`aria-invalid` + dan
 
 ## Feedback copy
 
-| Situation                 | Where                       | Copy                                                           |
-| ------------------------- | --------------------------- | -------------------------------------------------------------- |
-| Created / saved / deleted | success toast, ~4 s         | "Task created" · "Changes saved" · "Task deleted"              |
-| Delete failed             | error toast, ~8 s, closable | server message, else "Couldn't delete the task. Try again."    |
-| Already deleted           | toast + refresh             | "This task was already deleted."                               |
-| Rate limited              | toast                       | server message                                                 |
-| Network failure           | toast or inline             | "Can't reach the server. Check your connection and try again." |
-| Unknown                   | toast or inline             | "Something went wrong. Try again."                             |
+| Situation                 | Where                                               | Copy                                                           |
+| ------------------------- | --------------------------------------------------- | -------------------------------------------------------------- |
+| Created / saved / deleted | success toast, ~4 s                                 | "Task created" · "Changes saved" · "Task deleted"              |
+| Delete failed             | inline `Alert` in the open dialog (retry or cancel) | server message, else "Couldn't delete the task. Try again."    |
+| Already deleted           | toast + refresh                                     | "This task was already deleted."                               |
+| Rate limited              | toast                                               | server message                                                 |
+| Network failure           | toast or inline                                     | "Can't reach the server. Check your connection and try again." |
+| Unknown                   | toast or inline                                     | "Something went wrong. Try again."                             |
 
 - Toasts report results of actions; inline messages are for things the user must fix. Never both for the same error.
 - Toasts: bottom-center on mobile, bottom-right from `sm`; announced through `aria-live`.

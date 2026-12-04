@@ -19,7 +19,7 @@ src/
 │   ├── security/         # CSP builder (pure, used by the middleware)
 │   └── modules/<name>/   # entity, errors, repository (interface + impl), service, module wiring, router, tests
 ├── shared/               # Code used by both client and server (Zod schemas, constants)
-├── trpc/                 # tRPC bindings for React: query-client, client.tsx, server.tsx
+├── trpc/                 # tRPC bindings for React: query-client, client.tsx, server.tsx, test-utils.tsx (tests only)
 ├── features/<name>/      # Frontend feature: components/, hooks/, query inputs
 ├── components/ui/        # Presentational primitives, no business rules
 ├── components/layout/    # App shell pieces: AppHeader, PageContainer, PageHeader
